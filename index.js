@@ -585,20 +585,28 @@ app.get('/api/links', requireAuth, async (req, res) => {
       }
     }
 
-    // Inside app.get('/api/links', requireAuth, async (req, res) => { ... })
-const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-const offset = Math.max(Number(req.query.offset) || 0, 0);
-const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
-const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+// List and search short links (paginated)
+app.get('/api/links', requireAuth, async (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+  const offset = Math.max(Number(req.query.offset) || 0, 0);
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
+  const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
 
-// ... inside the try block, right after building the base query string:
-if (from && !Number.isNaN(Date.parse(from))) {
-  query += `&created_at=gte.${encodeURIComponent(new Date(from).toISOString())}`;
-}
-if (to && !Number.isNaN(Date.parse(to))) {
-  query += `&created_at=lte.${encodeURIComponent(new Date(to).toISOString())}`;
-}
+  try {
+    let query = `/rest/v1/short_links?select=slug,target_url,title,is_active,redirect_code,clicks,expires_at,created_at,last_clicked_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
+    if (q) {
+      const safeQ = q.replace(/[%*,()]/g, '');
+      if (safeQ) {
+        query += `&or=(slug.ilike.*${encodeURIComponent(safeQ)}*,target_url.ilike.*${encodeURIComponent(safeQ)}*,title.ilike.*${encodeURIComponent(safeQ)}*)`;
+      }
+    }
+    if (from && !Number.isNaN(Date.parse(from))) {
+      query += `&created_at=gte.${encodeURIComponent(new Date(from).toISOString())}`;
+    }
+    if (to && !Number.isNaN(Date.parse(to))) {
+      query += `&created_at=lte.${encodeURIComponent(new Date(to).toISOString())}`;
+    }
 
     const response = await sbFetch(query, {
       method: 'GET',
@@ -623,7 +631,6 @@ if (to && !Number.isNaN(Date.parse(to))) {
     return res.status(500).json({ error: 'Failed to list links' });
   }
 });
-
 // Update an existing short link
 app.patch('/api/links/:slug', requireAuth, async (req, res) => {
   const slug = req.params.slug;
