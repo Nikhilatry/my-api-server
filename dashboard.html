@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Manager — s.pcmb.qzz.io</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #131722;
+      --border: #23293a;
+      --text: #e6eaf2;
+      --muted: #8b95a7;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+    .hidden { display: none !important; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+    .dot.online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: #0d1018;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--border);
+      background: #1a2030;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #232b40; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    /* Table */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-bottom: 14px; }
+    .toolbar input { max-width: 340px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .slug-link { color: #93c5fd; font-weight: 600; text-decoration: none; }
+    .slug-link:hover { text-decoration: underline; }
+    .target-url {
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge.active { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .badge.paused { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .badge.expired { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+    /* Auth Gate & Modal */
+    .center-screen { max-width: 420px; margin: 12vh auto; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal { width: 100%; max-width: 480px; margin: 0; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: #1e293b; border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 8px; font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+    .check-row input { width: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <div id="authView" class="container center-screen">
+    <div class="card">
+      <h2 style="margin-bottom: 6px;">Unlock Dashboard</h2>
+      <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 16px;">
+        Enter your API key for <strong>s.pcmb.qzz.io</strong>.
+      </p>
+      <form id="authForm">
+        <label for="apiKeyInput">Bearer API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste API_KEY" required autocomplete="off" />
+        <label class="check-row">
+          <input id="rememberKey" type="checkbox" />
+          Remember on this device (localStorage)
+        </label>
+        <div class="btn-row" style="margin-top: 16px;">
+          <button type="submit" class="btn-primary" style="width: 100%;">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="appView" class="container hidden">
+    <div class="topbar">
+      <div class="brand">
+        <span id="statusDot" class="dot"></span>
+        <span>s.pcmb.qzz.io</span>
+      </div>
+      <div class="btn-row">
+        <button id="refreshBtn" type="button">Refresh</button>
+        <button id="flushCacheBtn" type="button">Flush Cache</button>
+        <button id="lockBtn" type="button" class="btn-danger">Lock</button>
+      </div>
+    </div>
+
+    <!-- Health & Overview Strip -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Links</div>
+        <div id="statTotal" class="stat-val">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Cached Slugs</div>
+        <div id="statCache" class="stat-val">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Server Memory</div>
+        <div id="statMem" class="stat-val">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Uptime</div>
+        <div id="statUptime" class="stat-val">—</div>
+      </div>
+    </div>
+
+    <!-- Create Short Link -->
+    <div class="card">
+      <h3 style="margin-bottom: 14px; font-size: 1rem;">Create Short Link</h3>
+      <form id="createForm" class="form-grid">
+        <div class="full">
+          <label for="newUrl">Destination URL *</label>
+          <input id="newUrl" type="url" placeholder="https://example.com/long-page" required />
+        </div>
+        <div>
+          <label for="newSlug">Custom Slug (optional)</label>
+          <input id="newSlug" type="text" placeholder="Auto-generated if blank" pattern="[A-Za-z0-9_-]{3,32}" />
+        </div>
+        <div>
+          <label for="newTitle">Title / Label (optional)</label>
+          <input id="newTitle" type="text" placeholder="Notes PDF, YouTube, etc." maxlength="120" />
+        </div>
+        <div>
+          <label for="newRedirect">Redirect Type</label>
+          <select id="newRedirect">
+            <option value="302" selected>302 Temporary (tracks edits)</option>
+            <option value="301">301 Permanent (SEO / cached)</option>
+          </select>
+        </div>
+        <div>
+          <label for="newExpires">Expires At (optional)</label>
+          <input id="newExpires" type="datetime-local" />
+        </div>
+        <div class="full btn-row" style="margin-top: 4px;">
+          <button type="submit" class="btn-primary">Shorten URL</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Links Table -->
+    <div class="card">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Search slug, URL, or title..." />
+        <div class="btn-row">
+          <span id="pageInfo" style="font-size: 0.84rem; color: var(--muted);"></span>
+          <button id="prevPage" type="button" class="btn-sm">Prev</button>
+          <button id="nextPage" type="button" class="btn-sm">Next</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Short Link</th>
+              <th>Destination &amp; Title</th>
+              <th>Status</th>
+              <th>Clicks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="linksBody">
+            <tr><td colspan="5" style="color: var(--muted); text-align: center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="card modal">
+      <h3 id="editHeading" style="margin-bottom: 14px;">Edit Link</h3>
+      <form id="editForm" class="form-grid">
+        <input id="editSlug" type="hidden" />
+        <div class="full">
+          <label for="editUrl">Destination URL</label>
+          <input id="editUrl" type="url" required />
+        </div>
+        <div class="full">
+          <label for="editTitle">Title</label>
+          <input id="editTitle" type="text" maxlength="120" />
+        </div>
+        <div>
+          <label for="editRedirect">Redirect Code</label>
+          <select id="editRedirect">
+            <option value="302">302 Temporary</option>
+            <option value="301">301 Permanent</option>
+          </select>
+        </div>
+        <div>
+          <label for="editExpires">Expires At</label>
+          <input id="editExpires" type="datetime-local" />
+        </div>
+        <div class="full">
+          <label class="check-row">
+            <input id="clearExpiry" type="checkbox" />
+            Remove expiration (never expire)
+          </label>
+        </div>
+        <div class="full btn-row" style="justify-content: flex-end; margin-top: 8px;">
+          <button id="cancelEdit" type="button">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_BASE = 'https://s.pcmb.qzz.io';
+    const PAGE_SIZE = 15;
+
+    let apiKey = sessionStorage.getItem('shortener_key') || localStorage.getItem('shortener_key') || '';
+    let state = { offset: 0, total: 0, query: '', links: [] };
+    let searchTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toLocalInputValue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function loadHealth() {
+      try {
+        const h = await apiFetch('/api/health');
+        $('statusDot').classList.add('online');
+        $('statCache').textContent = h.cachedSlugs;
+        $('statMem').textContent = `${h.rssMB} MB`;
+        const hrs = Math.floor(h.uptimeSec / 3600);
+        const mins = Math.floor((h.uptimeSec % 3600) / 60);
+        $('statUptime').textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+      } catch {
+        $('statusDot').classList.remove('online');
+      }
+    }
+
+    async function loadLinks() {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(state.offset)
+      });
+      if (state.query) params.set('q', state.query);
+
+      const data = await apiFetch(`/api/links?${params.toString()}`);
+      state.total = data.total;
+      state.links = data.links;
+      $('statTotal').textContent = data.total;
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = $('linksBody');
+      if (!state.links.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;">No links found.</td></tr>';
+      } else {
+        tbody.innerHTML = state.links.map((link) => {
+          const status = link.isExpired
+            ? '<span class="badge expired">Expired</span>'
+            : link.isActive
+              ? '<span class="badge active">Active</span>'
+              : '<span class="badge paused">Paused</span>';
+
+          const expiryNote = link.expiresAt
+            ? `<div style="font-size:0.75rem;color:var(--muted);">Exp: ${escapeHtml(new Date(link.expiresAt).toLocaleString())}</div>`
+            : '';
+
+          return `
+            <tr data-slug="${escapeHtml(link.slug)}">
+              <td>
+                <a class="slug-link" href="${escapeHtml(link.shortUrl)}" target="_blank" rel="noopener">/${escapeHtml(link.slug)}</a>
+                <div style="font-size:0.74rem;color:var(--muted);">${link.redirectCode}</div>
+              </td>
+              <td>
+                ${link.title ? `<div style="font-weight:500;">${escapeHtml(link.title)}</div>` : ''}
+                <div class="target-url" title="${escapeHtml(link.targetUrl)}">${escapeHtml(link.targetUrl)}</div>
+                ${expiryNote}
+              </td>
+              <td>${status}</td>
+              <td><strong>${Number(link.clicks || 0)}</strong></td>
+              <td>
+                <div class="btn-row">
+                  <button class="btn-sm" data-action="copy">Copy</button>
+                  <button class="btn-sm" data-action="toggle">${link.isActive ? 'Pause' : 'Enable'}</button>
+                  <button class="btn-sm" data-action="edit">Edit</button>
+                  <button class="btn-sm btn-danger" data-action="delete">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const start = state.total ? state.offset + 1 : 0;
+      const end = Math.min(state.offset + PAGE_SIZE, state.total);
+      $('pageInfo').textContent = `${start}–${end} of ${state.total}`;
+      $('prevPage').disabled = state.offset === 0;
+      $('nextPage').disabled = state.offset + PAGE_SIZE >= state.total;
+    }
+
+    async function unlockDashboard() {
+      await loadLinks();
+      await loadHealth();
+      $('authView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+    }
+
+    // Auth submission
+    $('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      apiKey = $('apiKeyInput').value.trim();
+      try {
+        await unlockDashboard();
+        if ($('rememberKey').checked) {
+          localStorage.setItem('shortener_key', apiKey);
+        } else {
+          sessionStorage.setItem('shortener_key', apiKey);
+        }
+        showToast('Unlocked');
+      } catch (err) {
+        apiKey = '';
+        showToast(`Auth failed: ${err.message}`);
+      }
+    });
+
+    $('lockBtn').addEventListener('click', () => {
+      apiKey = '';
+      sessionStorage.removeItem('shortener_key');
+      localStorage.removeItem('shortener_key');
+      $('apiKeyInput').value = '';
+      $('appView').classList.add('hidden');
+      $('authView').classList.remove('hidden');
+    });
+
+    $('refreshBtn').addEventListener('click', () => {
+      loadLinks().then(loadHealth).then(() => showToast('Refreshed')).catch((e) => showToast(e.message));
+    });
+
+    $('flushCacheBtn').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/cache/clear', { method: 'POST' });
+        showToast(`Cleared ${res.cleared} cached slugs`);
+        loadHealth();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Create link
+    $('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        url: $('newUrl').value.trim(),
+        redirectCode: Number($('newRedirect').value)
+      };
+      const slug = $('newSlug').value.trim();
+      const title = $('newTitle').value.trim();
+      const exp = $('newExpires').value;
+      if (slug) body.slug = slug;
+      if (title) body.title = title;
+      if (exp) body.expiresAt = new Date(exp).toISOString();
+
+      try {
+        const created = await apiFetch('/api/shorten', { method: 'POST', body: JSON.stringify(body) });
+        $('createForm').reset();
+        await navigator.clipboard?.writeText(created.shortUrl).catch(() => {});
+        showToast(`Created & copied: ${created.shortUrl}`);
+        state.offset = 0;
+        await loadLinks();
+        loadHealth();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Search & Pagination
+    $('searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.query = e.target.value.trim();
+        state.offset = 0;
+        loadLinks().catch((err) => showToast(err.message));
+      }, 300);
+    });
+
+    $('prevPage').addEventListener('click', () => {
+      state.offset = Math.max(0, state.offset - PAGE_SIZE);
+      loadLinks().catch((err) => showToast(err.message));
+    });
+
+    $('nextPage').addEventListener('click', () => {
+      state.offset += PAGE_SIZE;
+      loadLinks().catch((err) => showToast(err.message));
+    });
+
+    // Table actions via event delegation
+    $('linksBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const slug = btn.closest('tr')?.dataset.slug;
+      const link = state.links.find((item) => item.slug === slug);
+      if (!link) return;
+
+      const action = btn.dataset.action;
+      try {
+        if (action === 'copy') {
+          await navigator.clipboard.writeText(link.shortUrl);
+          showToast(`Copied ${link.shortUrl}`);
+        } else if (action === 'toggle') {
+          await apiFetch(`/api/links/${encodeURIComponent(slug)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ isActive: !link.isActive })
+          });
+          showToast(link.isActive ? `Paused /${slug}` : `Enabled /${slug}`);
+          await loadLinks();
+        } else if (action === 'edit') {
+          $('editHeading').textContent = `Edit /${slug}`;
+          $('editSlug').value = slug;
+          $('editUrl').value = link.targetUrl;
+          $('editTitle').value = link.title || '';
+          $('editRedirect').value = String(link.redirectCode);
+          $('editExpires').value = toLocalInputValue(link.expiresAt);
+          $('clearExpiry').checked = false;
+          $('editModal').classList.remove('hidden');
+        } else if (action === 'delete') {
+          if (!confirm(`Delete /${slug}? This cannot be undone.`)) return;
+          await apiFetch(`/api/links/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+          showToast(`Deleted /${slug}`);
+          await loadLinks();
+          loadHealth();
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Edit Modal submit/close
+    $('cancelEdit').addEventListener('click', () => $('editModal').classList.add('hidden'));
+    $('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const slug = $('editSlug').value;
+      const body = {
+        url: $('editUrl').value.trim(),
+        title: $('editTitle').value.trim() || null,
+        redirectCode: Number($('editRedirect').value)
+      };
+      if ($('clearExpiry').checked) {
+        body.expiresAt = null;
+      } else if ($('editExpires').value) {
+        body.expiresAt = new Date($('editExpires').value).toISOString();
+      }
+
+      try {
+        await apiFetch(`/api/links/${encodeURIComponent(slug)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(body)
+        });
+        $('editModal').classList.add('hidden');
+        showToast(`Updated /${slug}`);
+        await loadLinks();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Auto-unlock if key was saved previously
+    if (apiKey) {
+      unlockDashboard().catch(() => {
+        sessionStorage.removeItem('shortener_key');
+        localStorage.removeItem('shortener_key');
+        apiKey = '';
+      });
+    }
+  </script>
+</body>
+</html>
