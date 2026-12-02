@@ -585,6 +585,21 @@ app.get('/api/links', requireAuth, async (req, res) => {
       }
     }
 
+    // Inside app.get('/api/links', requireAuth, async (req, res) => { ... })
+const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+const offset = Math.max(Number(req.query.offset) || 0, 0);
+const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+const from = typeof req.query.from === 'string' ? req.query.from.trim() : '';
+const to = typeof req.query.to === 'string' ? req.query.to.trim() : '';
+
+// ... inside the try block, right after building the base query string:
+if (from && !Number.isNaN(Date.parse(from))) {
+  query += `&created_at=gte.${encodeURIComponent(new Date(from).toISOString())}`;
+}
+if (to && !Number.isNaN(Date.parse(to))) {
+  query += `&created_at=lte.${encodeURIComponent(new Date(to).toISOString())}`;
+}
+
     const response = await sbFetch(query, {
       method: 'GET',
       headers: { Prefer: 'count=exact' }
