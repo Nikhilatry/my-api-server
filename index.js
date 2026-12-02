@@ -125,39 +125,96 @@ function createRateLimiter({ windowMs, max }) {
 const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
 const redirectLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 });
 
-// --- HTML Templates ---
-const NOT_FOUND_HTML = `<!DOCTYPE html>
+// --- Error Handling ---
+function escapeHtmlAttr(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderErrorHtml({
+  code = 404,
+  title = 'Link Not Found',
+  message = 'This short link does not exist or may have been removed.'
+}) {
+  const safeCode = Number(code) || 404;
+  const safeTitle = escapeHtmlAttr(title);
+  const safeMessage = escapeHtmlAttr(message);
+  const safeImg = escapeHtmlAttr(ERROR_IMAGE_URL);
+
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 - Link Not Found</title>
+  <title>${safeCode} — ${safeTitle}</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       background: #f5f7ff;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      text-align: center;
       overflow: hidden;
     }
     img {
       display: block;
-      max-width: 100vw;
-      max-height: 100vh;
+      max-width: min(92vw, 640px);
+      max-height: 62vh;
       width: auto;
       height: auto;
+      border-radius: 12px;
       object-fit: contain;
+    }
+    .code {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    h1 {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    p {
+      max-width: 460px;
+      font-size: 0.95rem;
+      color: #475569;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <img src="${ERROR_IMAGE_URL.replace(/"/g, '&quot;')}" alt="404" referrerpolicy="no-referrer-when-downgrade" />
+  <img src="${safeImg}" alt="${safeCode} ${safeTitle}" referrerpolicy="no-referrer-when-downgrade" />
+  <span class="code">Error ${safeCode}</span>
+  <h1>${safeTitle}</h1>
+  <p>${safeMessage}</p>
 </body>
 </html>`;
+}
 
+function sendErrorPage(res, code, title, message) {
+  return res
+    .status(code)
+    .set('Cache-Control', 'no-store')
+    .type('html')
+    .send(renderErrorHtml({ code, title, message }));
+}
 // --- Global Middleware ---
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
@@ -684,11 +741,12 @@ app.get('/api/stats/:slug', async (req, res) => {
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
+
 // --- Redirect Endpoint ---
 app.get('/:slug', redirectLimiter, async (req, res) => {
   const slug = req.params.slug;
   if (!isValidSlug(slug)) {
-    return res.status(404).type('html').send(NOT_FOUND_HTML);
+    return sendErrorPage(res, 404, 'Link Not Found', 'The requested short link does not exist.');
   }
 
   try {
@@ -698,11 +756,11 @@ app.get('/:slug', redirectLimiter, async (req, res) => {
       const query = `/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=target_url,is_active,expires_at,redirect_code&limit=1`;
       const response = await sbFetch(query, { method: 'GET' });
       if (!response.ok) {
-        return res.status(502).json({ error: 'Database lookup failed' });
+        return sendErrorPage(res, 502, 'Service Unavailable', 'Could not verify this short link right now.');
       }
       const rows = await response.json();
       if (!rows.length || !isValidHttpUrl(rows[0].target_url)) {
-        return res.status(404).type('html').send(NOT_FOUND_HTML);
+        return sendErrorPage(res, 404, 'Link Not Found', 'No active destination is mapped to this short link.');
       }
       link = {
         targetUrl: rows[0].target_url,
@@ -714,7 +772,10 @@ app.get('/:slug', redirectLimiter, async (req, res) => {
     }
 
     if (!link.isActive || isLinkExpired(link.expiresAt)) {
-      return res.status(410).type('html').send(NOT_FOUND_HTML);
+      const reason = isLinkExpired(link.expiresAt)
+        ? 'This short link has expired.'
+        : 'This short link is currently paused.';
+      return sendErrorPage(res, 410, 'Link Unavailable', reason);
     }
 
     // Fire-and-forget click increment
@@ -726,23 +787,24 @@ app.get('/:slug', redirectLimiter, async (req, res) => {
     return res.redirect(link.redirectCode, link.targetUrl);
   } catch (err) {
     console.error('[GET /:slug]:', err.message);
-    return res.status(500).json({ error: 'Redirect failed' });
+    return sendErrorPage(res, 500, 'Redirect Error', 'Something went wrong while resolving this link.');
   }
 });
-
 // --- Fallbacks & Error Handling ---
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: 'Not Found', path: req.originalUrl });
   }
-  return res.status(404).type('html').send(NOT_FOUND_HTML);
+  return sendErrorPage(res, 404, 'Page Not Found', 'We could not find what you were looking for.');
 });
 
 app.use((err, req, res, next) => {
   console.error('[Express Error]:', err.message);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal Server Error'
-  });
+  const status = err.status || 500;
+  if (req.path.startsWith('/api/') || (req.accepts('json') && !req.accepts('html'))) {
+    return res.status(status).json({ error: err.message || 'Internal Server Error' });
+  }
+  return sendErrorPage(res, status, 'Server Error', 'An unexpected error occurred on our end.');
 });
 
 process.on('uncaughtException', (err) => {
