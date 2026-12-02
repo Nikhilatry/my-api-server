@@ -53,6 +53,7 @@ const RESERVED_SLUGS = new Set([
   'robots.txt',
   'favicon.ico',
   'sitemap.xml',
+  'signin',
   'singin',
   'signup'
 ]);
@@ -215,6 +216,7 @@ function sendErrorPage(res, code, title, message) {
     .type('html')
     .send(renderErrorHtml({ code, title, message }));
 }
+
 // --- Global Middleware ---
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
@@ -270,7 +272,6 @@ function isPrivateOrBlockedHost(host) {
   ) {
     return true;
   }
-  // Block RFC1918, loopback, and link-local IPv4 addresses
   if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host)) {
     return true;
   }
@@ -279,7 +280,6 @@ function isPrivateOrBlockedHost(host) {
     const second = Number(match172[1]);
     if (second >= 16 && second <= 31) return true;
   }
-  // Prevent self-shortening redirect loops
   if (PUBLIC_HOST && host === PUBLIC_HOST) return true;
   return false;
 }
@@ -303,7 +303,7 @@ function isValidSlug(slug) {
 
 function generateSlug(len = 6) {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const maxValid = 256 - (256 % chars.length); // Rejection sampling avoids modulo bias
+  const maxValid = 256 - (256 % chars.length);
   let out = '';
   while (out.length < len) {
     const bytes = crypto.randomBytes(len * 2);
@@ -464,7 +464,7 @@ app.post('/api/shorten', requireAuth, async (req, res) => {
 
       if (response.status === 409) {
         if (customSlug) return res.status(409).json({ error: 'Slug already exists' });
-        continue; // Retry with a fresh random slug
+        continue;
       }
       if (!response.ok) {
         const errText = await response.text();
@@ -570,22 +570,7 @@ app.post('/api/shorten/batch', requireAuth, async (req, res) => {
   }
 });
 
-// List and search short links (paginated)
-app.get('/api/links', requireAuth, async (req, res) => {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
-  const offset = Math.max(Number(req.query.offset) || 0, 0);
-  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-
-  try {
-    let query = `/rest/v1/short_links?select=slug,target_url,title,is_active,redirect_code,clicks,expires_at,created_at,last_clicked_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
-    if (q) {
-      const safeQ = q.replace(/[%*,()]/g, '');
-      if (safeQ) {
-        query += `&or=(slug.ilike.*${encodeURIComponent(safeQ)}*,target_url.ilike.*${encodeURIComponent(safeQ)}*,title.ilike.*${encodeURIComponent(safeQ)}*)`;
-      }
-    }
-
-// List and search short links (paginated)
+// List and search short links (paginated + optional date range)
 app.get('/api/links', requireAuth, async (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
   const offset = Math.max(Number(req.query.offset) || 0, 0);
@@ -613,6 +598,8 @@ app.get('/api/links', requireAuth, async (req, res) => {
       headers: { Prefer: 'count=exact' }
     });
     if (!response.ok) {
+      const errText = await response.text();
+      console.error('[Supabase Query Error]:', response.status, errText);
       return res.status(502).json({ error: 'Database query failed' });
     }
 
@@ -631,6 +618,7 @@ app.get('/api/links', requireAuth, async (req, res) => {
     return res.status(500).json({ error: 'Failed to list links' });
   }
 });
+
 // Update an existing short link
 app.patch('/api/links/:slug', requireAuth, async (req, res) => {
   const slug = req.params.slug;
@@ -812,6 +800,7 @@ app.get('/:slug', redirectLimiter, async (req, res) => {
     return sendErrorPage(res, 500, 'Redirect Error', 'Something went wrong while resolving this link.');
   }
 });
+
 // --- Fallbacks & Error Handling ---
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
