@@ -23,32 +23,58 @@ if (fs.existsSync(envPath)) {
 }
 
 const app = express();
-app.use(express.json({ limit: '64kb' }));
+app.set('trust proxy', 1); // Respect X-Forwarded-For behind Cloudflare / Nginx
+app.disable('x-powered-by');
+app.use(express.json({ limit: '128kb' }));
 
+// --- Configuration ---
 const PORT = Number(process.env.SERVER_PORT || process.env.PORT || 25590);
 const API_KEY = process.env.API_KEY || '';
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_KEY || '';
-const BASE_PUBLIC_URL = process.env.BASE_PUBLIC_URL || 'https://api.pcmb.qzz.io';
+const BASE_PUBLIC_URL = (process.env.BASE_PUBLIC_URL || 'https://s.pcmb.qzz.io').replace(/\/+$/, '');
+const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+const CANONICAL_REDIRECT = process.env.CANONICAL_REDIRECT === 'true';
+const ERROR_IMAGE_URL = process.env.ERROR_IMAGE_URL || 'https://static.pcmb.qzz.io/404-robot.jpeg';
 
-// Bounded in-memory cache (max 500 entries, 60s TTL) to reduce DB SELECT reads
+const PUBLIC_HOST = (() => {
+  try {
+    return new URL(BASE_PUBLIC_URL).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+})();
+
+const RESERVED_SLUGS = new Set([
+  'api',
+  'health',
+  'admin',
+  'login',
+  'robots.txt',
+  'favicon.ico',
+  'sitemap.xml'
+]);
+
+const SLUG_REGEX = /^[a-zA-Z0-9_-]{3,32}$/;
+
+// --- Bounded LRU-style Cache (max 1000 entries, 60s TTL) ---
 const URL_CACHE_TTL_MS = 60 * 1000;
-const URL_CACHE_MAX_ITEMS = 500;
+const URL_CACHE_MAX_ITEMS = 1000;
 const urlCache = new Map();
 
-function getCachedUrl(slug) {
+function getCachedLink(slug) {
   const entry = urlCache.get(slug);
   if (!entry) return null;
-  if (Date.now() > entry.expiresAt) {
+  if (Date.now() > entry.cacheExpiresAt) {
     urlCache.delete(slug);
     return null;
   }
   urlCache.delete(slug);
   urlCache.set(slug, entry);
-  return entry.targetUrl;
+  return entry.data;
 }
 
-function setCachedUrl(slug, targetUrl) {
+function setCachedLink(slug, data) {
   if (urlCache.has(slug)) {
     urlCache.delete(slug);
   } else if (urlCache.size >= URL_CACHE_MAX_ITEMS) {
@@ -56,20 +82,54 @@ function setCachedUrl(slug, targetUrl) {
     if (oldestKey) urlCache.delete(oldestKey);
   }
   urlCache.set(slug, {
-    targetUrl,
-    expiresAt: Date.now() + URL_CACHE_TTL_MS
+    data,
+    cacheExpiresAt: Date.now() + URL_CACHE_TTL_MS
   });
 }
 
-const ERROR_IMAGE_URL =
-  process.env.ERROR_IMAGE_URL || 'https://static.pcmb.qzz.io/404-robot.jpeg';
+function deleteCachedLink(slug) {
+  urlCache.delete(slug);
+}
 
+// --- Lightweight In-Memory Rate Limiter (zero extra deps) ---
+function createRateLimiter({ windowMs, max }) {
+  const hits = new Map();
+  const cleanup = setInterval(() => {
+    const now = Date.now();
+    for (const [ip, record] of hits.entries()) {
+      if (now > record.resetAt) hits.delete(ip);
+    }
+  }, windowMs);
+  cleanup.unref();
+
+  return (req, res, next) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    let record = hits.get(ip);
+    if (!record || now > record.resetAt) {
+      record = { count: 0, resetAt: now + windowMs };
+      hits.set(ip, record);
+    }
+    record.count += 1;
+    res.setHeader('X-RateLimit-Limit', String(max));
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, max - record.count)));
+    if (record.count > max) {
+      return res.status(429).json({ error: 'Too many requests, try again shortly' });
+    }
+    next();
+  };
+}
+
+const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
+const redirectLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 });
+
+// --- HTML Templates ---
 const NOT_FOUND_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404</title>
+  <title>404 - Link Not Found</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -95,37 +155,143 @@ const NOT_FOUND_HTML = `<!DOCTYPE html>
   <img src="${ERROR_IMAGE_URL.replace(/"/g, '&quot;')}" alt="404" referrerpolicy="no-referrer-when-downgrade" />
 </body>
 </html>`;
-// CORS headers for browser/frontend requests
+
+// --- Global Middleware ---
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   if (req.method === 'OPTIONS') return res.status(204).end();
   next();
 });
 
+// Optional: 301-redirect requests hitting an old subdomain to the new BASE_PUBLIC_URL
+app.use((req, res, next) => {
+  if (!CANONICAL_REDIRECT || !PUBLIC_HOST) return next();
+  const reqHost = (req.hostname || '').toLowerCase();
+  if (
+    reqHost &&
+    reqHost !== PUBLIC_HOST &&
+    reqHost !== 'localhost' &&
+    reqHost !== '127.0.0.1' &&
+    !req.path.startsWith('/health') &&
+    !req.path.startsWith('/api/health')
+  ) {
+    return res.redirect(301, `${BASE_PUBLIC_URL}${req.originalUrl}`);
+  }
+  next();
+});
+
+// --- Helpers ---
+function requireAuth(req, res, next) {
+  if (!API_KEY) {
+    return res.status(503).json({ error: 'Server API_KEY is not configured' });
+  }
+  const authHeader = req.headers.authorization || '';
+  const expected = `Bearer ${API_KEY}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  next();
+}
+
+function isPrivateOrBlockedHost(host) {
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+  // Block RFC1918, loopback, and link-local IPv4 addresses
+  if (/^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host)) {
+    return true;
+  }
+  const match172 = host.match(/^172\.(\d+)\./);
+  if (match172) {
+    const second = Number(match172[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  // Prevent self-shortening redirect loops
+  if (PUBLIC_HOST && host === PUBLIC_HOST) return true;
+  return false;
+}
+
 function isValidHttpUrl(raw) {
+  if (typeof raw !== 'string' || raw.length > 2048) return false;
   try {
     const parsed = new URL(raw);
     if (!['http:', 'https:'].includes(parsed.protocol)) return false;
     const host = parsed.hostname.toLowerCase();
-    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') {
-      return false;
-    }
+    if (isPrivateOrBlockedHost(host)) return false;
     return true;
   } catch {
     return false;
   }
 }
 
+function isValidSlug(slug) {
+  return typeof slug === 'string' && SLUG_REGEX.test(slug) && !RESERVED_SLUGS.has(slug.toLowerCase());
+}
+
 function generateSlug(len = 6) {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const bytes = crypto.randomBytes(len);
+  const maxValid = 256 - (256 % chars.length); // Rejection sampling avoids modulo bias
   let out = '';
-  for (let i = 0; i < len; i++) {
-    out += chars[bytes[i] % chars.length];
+  while (out.length < len) {
+    const bytes = crypto.randomBytes(len * 2);
+    for (const byte of bytes) {
+      if (byte < maxValid) {
+        out += chars[byte % chars.length];
+        if (out.length === len) break;
+      }
+    }
   }
   return out;
+}
+
+function parseExpiration({ expiresAt, ttlSeconds }) {
+  if (expiresAt === null) return { valid: true, value: null };
+  if (typeof ttlSeconds === 'number' && Number.isFinite(ttlSeconds)) {
+    if (ttlSeconds < 60) return { valid: false, error: 'ttlSeconds must be at least 60' };
+    return { valid: true, value: new Date(Date.now() + ttlSeconds * 1000).toISOString() };
+  }
+  if (typeof expiresAt === 'string' && expiresAt.trim()) {
+    const d = new Date(expiresAt);
+    if (Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) {
+      return { valid: false, error: 'expiresAt must be a valid future ISO timestamp' };
+    }
+    return { valid: true, value: d.toISOString() };
+  }
+  return { valid: true, value: undefined };
+}
+
+function isLinkExpired(expiresAt) {
+  return Boolean(expiresAt && new Date(expiresAt).getTime() <= Date.now());
+}
+
+function formatLinkResponse(row) {
+  return {
+    slug: row.slug,
+    shortUrl: `${BASE_PUBLIC_URL}/${row.slug}`,
+    targetUrl: row.target_url,
+    title: row.title ?? null,
+    isActive: row.is_active !== false,
+    redirectCode: row.redirect_code === 301 ? 301 : 302,
+    clicks: row.clicks ?? 0,
+    expiresAt: row.expires_at ?? null,
+    isExpired: isLinkExpired(row.expires_at),
+    createdAt: row.created_at ?? null,
+    lastClickedAt: row.last_clicked_at ?? null
+  };
 }
 
 function sbHeaders() {
@@ -156,21 +322,39 @@ async function sbFetch(pathName, options = {}) {
   }
 }
 
-// Root check
+async function insertShortLink({ slug, targetUrl, title, expiresAt, redirectCode }) {
+  const payload = {
+    slug,
+    target_url: targetUrl,
+    is_active: true,
+    redirect_code: redirectCode === 301 ? 301 : 302
+  };
+  if (title !== undefined) payload.title = title;
+  if (expiresAt !== undefined) payload.expires_at = expiresAt;
+
+  return sbFetch('/rest/v1/short_links', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify([payload])
+  });
+}
+
+// --- System Routes ---
 app.get('/', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'url-shortener-api',
+    version: '2.0.0',
     host: BASE_PUBLIC_URL,
     timestamp: new Date().toISOString()
   });
 });
 
-// Health & memory check
 const healthHandler = (req, res) => {
   const mem = process.memoryUsage();
   res.status(200).json({
     status: 'healthy',
+    host: BASE_PUBLIC_URL,
     uptimeSec: Math.floor(process.uptime()),
     rssMB: Math.round(mem.rss / 1024 / 1024),
     heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
@@ -183,66 +367,302 @@ const healthHandler = (req, res) => {
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
 
-// Create short link (requires Bearer API_KEY)
-app.post('/api/shorten', async (req, res) => {
-  const authHeader = req.headers.authorization || '';
-  if (!API_KEY || authHeader !== `Bearer ${API_KEY}`) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
+// --- API Routes ---
+app.use('/api', apiLimiter);
 
+// Create a single short link
+app.post('/api/shorten', requireAuth, async (req, res) => {
   const targetUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
   if (!isValidHttpUrl(targetUrl)) {
-    return res.status(400).json({ error: 'Invalid http/https URL' });
+    return res.status(400).json({ error: 'Invalid or blocked http/https URL' });
   }
 
-  let slug = typeof req.body?.slug === 'string' && req.body.slug.trim()
-    ? req.body.slug.trim()
-    : generateSlug(6);
-
-  if (!/^[a-zA-Z0-9_-]{3,24}$/.test(slug) || ['api', 'health'].includes(slug.toLowerCase())) {
-    return res.status(400).json({ error: 'Invalid or reserved slug (use 3-24 letters, numbers, -, _)' });
+  const customSlug = typeof req.body?.slug === 'string' ? req.body.slug.trim() : '';
+  if (customSlug && !isValidSlug(customSlug)) {
+    return res.status(400).json({
+      error: 'Invalid or reserved slug (use 3-32 letters, numbers, -, _)'
+    });
   }
 
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim().slice(0, 120) : undefined;
+  const redirectCode = req.body?.redirectCode === 301 ? 301 : 302;
+  const exp = parseExpiration({ expiresAt: req.body?.expiresAt, ttlSeconds: req.body?.ttlSeconds });
+  if (!exp.valid) {
+    return res.status(400).json({ error: exp.error });
+  }
+
+  const maxAttempts = customSlug ? 1 : 3;
   try {
-    const response = await sbFetch('/rest/v1/short_links', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify([{ slug, target_url: targetUrl }])
-    });
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const slug = customSlug || generateSlug(6);
+      const response = await insertShortLink({
+        slug,
+        targetUrl,
+        title,
+        expiresAt: exp.value,
+        redirectCode
+      });
 
-    if (response.status === 409) {
-      return res.status(409).json({ error: 'Slug already exists' });
+      if (response.status === 409) {
+        if (customSlug) return res.status(409).json({ error: 'Slug already exists' });
+        continue; // Retry with a fresh random slug
+      }
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error('[Supabase Insert Error]:', response.status, errText);
+        return res.status(502).json({ error: 'Database insert failed' });
+      }
+
+      const rows = await response.json();
+      const created = rows[0] || {
+        slug,
+        target_url: targetUrl,
+        title: title ?? null,
+        is_active: true,
+        redirect_code: redirectCode,
+        expires_at: exp.value ?? null
+      };
+
+      setCachedLink(created.slug, {
+        targetUrl: created.target_url,
+        isActive: created.is_active !== false,
+        expiresAt: created.expires_at ?? null,
+        redirectCode: created.redirect_code === 301 ? 301 : 302
+      });
+
+      return res.status(201).json(formatLinkResponse(created));
     }
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error('[Supabase Insert Error]:', response.status, errText);
-      return res.status(502).json({ error: 'Database insert failed' });
-    }
 
-    const rows = await response.json();
-    const created = rows[0] || { slug, target_url: targetUrl };
-    setCachedUrl(created.slug, created.target_url);
-
-    return res.status(201).json({
-      slug: created.slug,
-      shortUrl: `${BASE_PUBLIC_URL}/${created.slug}`,
-      targetUrl: created.target_url
-    });
+    return res.status(409).json({ error: 'Could not allocate unique slug, retry request' });
   } catch (err) {
     console.error('[POST /api/shorten]:', err.message);
     return res.status(500).json({ error: 'Failed to create short link' });
   }
 });
 
-// Link stats endpoint
-app.get('/api/stats/:slug', async (req, res) => {
+// Batch create up to 25 short links
+app.post('/api/shorten/batch', requireAuth, async (req, res) => {
+  const items = Array.isArray(req.body?.links) ? req.body.links : null;
+  if (!items || items.length === 0 || items.length > 25) {
+    return res.status(400).json({ error: 'Provide a "links" array with 1 to 25 items' });
+  }
+
+  const rowsToInsert = [];
+  const seenSlugs = new Set();
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i] || {};
+    const targetUrl = typeof item.url === 'string' ? item.url.trim() : '';
+    if (!isValidHttpUrl(targetUrl)) {
+      return res.status(400).json({ error: `Item at index ${i} has an invalid or blocked URL` });
+    }
+    const slug = typeof item.slug === 'string' && item.slug.trim() ? item.slug.trim() : generateSlug(6);
+    if (!isValidSlug(slug) || seenSlugs.has(slug)) {
+      return res.status(400).json({ error: `Item at index ${i} has an invalid, reserved, or duplicate slug` });
+    }
+    seenSlugs.add(slug);
+
+    const exp = parseExpiration({ expiresAt: item.expiresAt, ttlSeconds: item.ttlSeconds });
+    if (!exp.valid) {
+      return res.status(400).json({ error: `Item at index ${i}: ${exp.error}` });
+    }
+
+    rowsToInsert.push({
+      slug,
+      target_url: targetUrl,
+      title: typeof item.title === 'string' ? item.title.trim().slice(0, 120) : null,
+      is_active: true,
+      redirect_code: item.redirectCode === 301 ? 301 : 302,
+      expires_at: exp.value ?? null
+    });
+  }
+
+  try {
+    const response = await sbFetch('/rest/v1/short_links', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(rowsToInsert)
+    });
+
+    if (response.status === 409) {
+      return res.status(409).json({ error: 'One or more slugs already exist' });
+    }
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error('[Supabase Batch Insert Error]:', response.status, errText);
+      return res.status(502).json({ error: 'Database batch insert failed' });
+    }
+
+    const createdRows = await response.json();
+    const formatted = createdRows.map((row) => {
+      setCachedLink(row.slug, {
+        targetUrl: row.target_url,
+        isActive: row.is_active !== false,
+        expiresAt: row.expires_at ?? null,
+        redirectCode: row.redirect_code === 301 ? 301 : 302
+      });
+      return formatLinkResponse(row);
+    });
+
+    return res.status(201).json({ count: formatted.length, links: formatted });
+  } catch (err) {
+    console.error('[POST /api/shorten/batch]:', err.message);
+    return res.status(500).json({ error: 'Batch creation failed' });
+  }
+});
+
+// List and search short links (paginated)
+app.get('/api/links', requireAuth, async (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+  const offset = Math.max(Number(req.query.offset) || 0, 0);
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+  try {
+    let query = `/rest/v1/short_links?select=slug,target_url,title,is_active,redirect_code,clicks,expires_at,created_at,last_clicked_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
+    if (q) {
+      const safeQ = q.replace(/[%*,()]/g, '');
+      if (safeQ) {
+        query += `&or=(slug.ilike.*${encodeURIComponent(safeQ)}*,target_url.ilike.*${encodeURIComponent(safeQ)}*,title.ilike.*${encodeURIComponent(safeQ)}*)`;
+      }
+    }
+
+    const response = await sbFetch(query, {
+      method: 'GET',
+      headers: { Prefer: 'count=exact' }
+    });
+    if (!response.ok) {
+      return res.status(502).json({ error: 'Database query failed' });
+    }
+
+    const rows = await response.json();
+    const contentRange = response.headers.get('content-range') || '';
+    const totalMatch = contentRange.match(/\/(\d+)$/);
+
+    return res.status(200).json({
+      total: totalMatch ? Number(totalMatch[1]) : rows.length,
+      limit,
+      offset,
+      links: rows.map(formatLinkResponse)
+    });
+  } catch (err) {
+    console.error('[GET /api/links]:', err.message);
+    return res.status(500).json({ error: 'Failed to list links' });
+  }
+});
+
+// Update an existing short link
+app.patch('/api/links/:slug', requireAuth, async (req, res) => {
   const slug = req.params.slug;
-  if (!/^[a-zA-Z0-9_-]{3,24}$/.test(slug)) {
+  if (!SLUG_REGEX.test(slug)) {
+    return res.status(400).json({ error: 'Invalid slug format' });
+  }
+
+  const updates = {};
+  if (req.body?.url !== undefined) {
+    const targetUrl = typeof req.body.url === 'string' ? req.body.url.trim() : '';
+    if (!isValidHttpUrl(targetUrl)) {
+      return res.status(400).json({ error: 'Invalid or blocked http/https URL' });
+    }
+    updates.target_url = targetUrl;
+  }
+  if (req.body?.title !== undefined) {
+    updates.title = req.body.title === null ? null : String(req.body.title).trim().slice(0, 120);
+  }
+  if (req.body?.isActive !== undefined) {
+    if (typeof req.body.isActive !== 'boolean') {
+      return res.status(400).json({ error: 'isActive must be a boolean' });
+    }
+    updates.is_active = req.body.isActive;
+  }
+  if (req.body?.redirectCode !== undefined) {
+    if (![301, 302].includes(req.body.redirectCode)) {
+      return res.status(400).json({ error: 'redirectCode must be 301 or 302' });
+    }
+    updates.redirect_code = req.body.redirectCode;
+  }
+  if (req.body?.expiresAt !== undefined || req.body?.ttlSeconds !== undefined) {
+    const exp = parseExpiration({ expiresAt: req.body.expiresAt, ttlSeconds: req.body.ttlSeconds });
+    if (!exp.valid) return res.status(400).json({ error: exp.error });
+    updates.expires_at = exp.value;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return res.status(400).json({ error: 'No valid fields provided for update' });
+  }
+
+  try {
+    const response = await sbFetch(`/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(updates)
+    });
+    if (!response.ok) {
+      return res.status(502).json({ error: 'Database update failed' });
+    }
+    const rows = await response.json();
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Short link not found' });
+    }
+
+    const updated = rows[0];
+    setCachedLink(updated.slug, {
+      targetUrl: updated.target_url,
+      isActive: updated.is_active !== false,
+      expiresAt: updated.expires_at ?? null,
+      redirectCode: updated.redirect_code === 301 ? 301 : 302
+    });
+
+    return res.status(200).json(formatLinkResponse(updated));
+  } catch (err) {
+    console.error('[PATCH /api/links/:slug]:', err.message);
+    return res.status(500).json({ error: 'Failed to update short link' });
+  }
+});
+
+// Delete a short link
+app.delete('/api/links/:slug', requireAuth, async (req, res) => {
+  const slug = req.params.slug;
+  if (!SLUG_REGEX.test(slug)) {
     return res.status(400).json({ error: 'Invalid slug format' });
   }
 
   try {
-    const query = `/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=slug,target_url,clicks,created_at,last_clicked_at&limit=1`;
+    const response = await sbFetch(`/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}`, {
+      method: 'DELETE',
+      headers: { Prefer: 'return=representation' }
+    });
+    if (!response.ok) {
+      return res.status(502).json({ error: 'Database delete failed' });
+    }
+    const rows = await response.json();
+    deleteCachedLink(slug);
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Short link not found' });
+    }
+    return res.status(200).json({ deleted: true, slug });
+  } catch (err) {
+    console.error('[DELETE /api/links/:slug]:', err.message);
+    return res.status(500).json({ error: 'Failed to delete short link' });
+  }
+});
+
+// Flush in-memory cache
+app.post('/api/cache/clear', requireAuth, (req, res) => {
+  const cleared = urlCache.size;
+  urlCache.clear();
+  return res.status(200).json({ cleared });
+});
+
+// Public link stats endpoint
+app.get('/api/stats/:slug', async (req, res) => {
+  const slug = req.params.slug;
+  if (!SLUG_REGEX.test(slug)) {
+    return res.status(400).json({ error: 'Invalid slug format' });
+  }
+
+  try {
+    const query = `/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=slug,target_url,title,is_active,redirect_code,clicks,expires_at,created_at,last_clicked_at&limit=1`;
     const response = await sbFetch(query, { method: 'GET' });
     if (!response.ok) {
       return res.status(502).json({ error: 'Database lookup failed' });
@@ -251,32 +671,25 @@ app.get('/api/stats/:slug', async (req, res) => {
     if (!rows.length) {
       return res.status(404).json({ error: 'Short link not found' });
     }
-    const row = rows[0];
-    return res.status(200).json({
-      slug: row.slug,
-      targetUrl: row.target_url,
-      clicks: row.clicks,
-      createdAt: row.created_at,
-      lastClickedAt: row.last_clicked_at
-    });
+    return res.status(200).json(formatLinkResponse(rows[0]));
   } catch (err) {
     console.error('[GET /api/stats/:slug]:', err.message);
     return res.status(500).json({ error: 'Failed to fetch stats' });
   }
 });
 
-// Redirect endpoint + click increment
-app.get('/:slug', async (req, res) => {
+// --- Redirect Endpoint ---
+app.get('/:slug', redirectLimiter, async (req, res) => {
   const slug = req.params.slug;
-  if (!/^[a-zA-Z0-9_-]{3,24}$/.test(slug)) {
+  if (!isValidSlug(slug)) {
     return res.status(404).type('html').send(NOT_FOUND_HTML);
   }
 
   try {
-    let targetUrl = getCachedUrl(slug);
+    let link = getCachedLink(slug);
 
-    if (!targetUrl) {
-      const query = `/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=target_url&limit=1`;
+    if (!link) {
+      const query = `/rest/v1/short_links?slug=eq.${encodeURIComponent(slug)}&select=target_url,is_active,expires_at,redirect_code&limit=1`;
       const response = await sbFetch(query, { method: 'GET' });
       if (!response.ok) {
         return res.status(502).json({ error: 'Database lookup failed' });
@@ -285,34 +698,40 @@ app.get('/:slug', async (req, res) => {
       if (!rows.length || !isValidHttpUrl(rows[0].target_url)) {
         return res.status(404).type('html').send(NOT_FOUND_HTML);
       }
-      targetUrl = rows[0].target_url;
-      setCachedUrl(slug, targetUrl);
+      link = {
+        targetUrl: rows[0].target_url,
+        isActive: rows[0].is_active !== false,
+        expiresAt: rows[0].expires_at ?? null,
+        redirectCode: rows[0].redirect_code === 301 ? 301 : 302
+      };
+      setCachedLink(slug, link);
     }
 
+    if (!link.isActive || isLinkExpired(link.expiresAt)) {
+      return res.status(410).type('html').send(NOT_FOUND_HTML);
+    }
+
+    // Fire-and-forget click increment
     sbFetch('/rest/v1/rpc/increment_link_click', {
       method: 'POST',
       body: JSON.stringify({ p_slug: slug })
     }).catch((err) => console.error('[Click Increment Error]:', err.message));
 
-    return res.redirect(302, targetUrl);
+    return res.redirect(link.redirectCode, link.targetUrl);
   } catch (err) {
     console.error('[GET /:slug]:', err.message);
     return res.status(500).json({ error: 'Redirect failed' });
   }
 });
 
-// 404 fallback
+// --- Fallbacks & Error Handling ---
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
-    return res.status(404).json({
-      error: 'Not Found',
-      path: req.originalUrl
-    });
+    return res.status(404).json({ error: 'Not Found', path: req.originalUrl });
   }
   return res.status(404).type('html').send(NOT_FOUND_HTML);
 });
 
-// Global Express error handler
 app.use((err, req, res, next) => {
   console.error('[Express Error]:', err.message);
   res.status(err.status || 500).json({
@@ -329,8 +748,17 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`URL Shortener API listening on 0.0.0.0:${PORT}`);
+  console.log(`URL Shortener API v2 listening on 0.0.0.0:${PORT} (${BASE_PUBLIC_URL})`);
 });
 
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
+
+function shutdown(signal) {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 5000).unref();
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
