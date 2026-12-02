@@ -52,7 +52,9 @@ const RESERVED_SLUGS = new Set([
   'login',
   'robots.txt',
   'favicon.ico',
-  'sitemap.xml'
+  'sitemap.xml',
+  'singin',
+  'signup'
 ]);
 
 const SLUG_REGEX = /^[a-zA-Z0-9_-]{3,32}$/;
@@ -678,6 +680,10 @@ app.get('/api/stats/:slug', async (req, res) => {
   }
 });
 
+// Dashboard UI (must stay above app.get('/:slug', ...))
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
 // --- Redirect Endpoint ---
 app.get('/:slug', redirectLimiter, async (req, res) => {
   const slug = req.params.slug;
