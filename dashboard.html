@@ -3,435 +3,946 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Link Manager — s.pcmb.qzz.io</title>
+  <title>s.pcmb.qzz.io — Link Manager</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f5f7ff;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --accent-hover: #1d4ed8;
-      --ok: #16a34a;
-      --ok-bg: #dcfce7;
-      --warn: #d97706;
-      --warn-bg: #fef3c7;
+      --surface-subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
+
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      --ok: #15803d;
+      --ok-dot: #22c55e;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+
+      --warn: #b45309;
+      --warn-dot: #f59e0b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+
       --danger: #dc2626;
-      --danger-bg: #fee2e2;
+      --danger-dot: #ef4444;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 8px;
       --radius: 12px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+      --shadow-sm: 0 2px 8px rgba(9, 9, 11, 0.05);
+      --shadow-md: 0 10px 30px rgba(9, 9, 11, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .hidden { display: none !important; }
 
-    /* Auth Gate */
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); }
+
+    /* ================= AUTH GATE ================= */
     .auth-wrap {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
+      background-color: var(--bg);
+      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-size: 24px 24px;
     }
+
     .auth-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-      text-align: center;
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-md);
     }
-    .auth-illustration {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-radius: 16px;
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    /* App Shell: Content Left, Menu Right */
+    .auth-brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ================= APP SHELL ================= */
     .app-shell {
       display: flex;
       min-height: 100vh;
-      max-width: 1360px;
-      margin: 0 auto;
     }
-    .main-area {
-      flex: 1;
-      min-width: 0;
-      padding: 24px;
-    }
+
     .sidebar {
-      width: 270px;
+      width: 260px;
       flex-shrink: 0;
       background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 24px 18px;
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 20px;
       position: sticky;
       top: 0;
       height: 100vh;
+      z-index: 40;
     }
 
-    /* Mobile Header */
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon.sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.online {
+      background: var(--ok-dot);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 600;
+      border-color: var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .nav-btn svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .nav-btn.active svg { color: var(--accent); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .health-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 0.78rem;
+    }
+
+    .health-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .health-metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 7px;
+      text-align: center;
+    }
+
+    .health-metric span {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .health-metric strong {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 36px;
+      max-width: 1120px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Mobile Header & Drawer Backdrop */
     .mobile-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 30;
     }
-    .brand {
+
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 35;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    /* ================= HEADINGS & CARDS ================= */
+    .page-header {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .page-title {
+      font-size: 1.45rem;
       font-weight: 700;
-      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
     }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
-    .dot.online { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
 
-    /* Navigation */
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
-    .nav-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: transparent;
+    .page-sub {
+      font-size: 0.88rem;
       color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s;
-    }
-    .nav-btn:hover { background: var(--surface-soft); color: var(--text); }
-    .nav-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #bfdbfe;
+      margin-top: 3px;
     }
 
-    .sidebar-health {
-      margin-top: auto;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .health-row { display: flex; justify-content: space-between; }
-    .health-row strong { color: var(--text); }
-
-    /* Cards & Forms */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 18px;
     }
-    .section-header {
+
+    .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .section-title { font-size: 1.25rem; font-weight: 700; }
-    .section-sub { font-size: 0.88rem; color: var(--muted); }
 
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* ================= FORMS & INPUTS ================= */
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
     .full { grid-column: 1 / -1; }
+
     label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
       margin-bottom: 6px;
-      text-align: left;
     }
+
     input, select {
       width: 100%;
       padding: 9px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
+      border-radius: var(--radius-sm);
       background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
     }
 
-    /* Buttons */
+    input::placeholder { color: #a1a1aa; }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Prefix input for domain + slug */
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-prefix {
+      display: flex;
+      align-items: center;
+      padding: 0 11px;
+      background: var(--surface-subtle);
+      border-right: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .input-group input {
+      border: none;
+      border-radius: 0;
+      box-shadow: none !important;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+
+    /* Search input with icon */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-wrap input {
+      padding-left: 34px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      margin-top: 4px;
+    }
+    .check-row input { width: auto; accent-color: var(--primary); }
+
+    /* ================= BUTTONS ================= */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.15s;
+      transition: all 0.14s ease;
+      white-space: nowrap;
     }
-    .btn:hover { background: var(--surface-soft); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
-    .btn-danger:hover { background: var(--danger-bg); }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
 
-    /* Recent 3 List & Tables */
-    .recent-item {
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover:not(:disabled) {
+      background: #4338ca;
+      border-color: #4338ca;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+    /* ================= JUST CREATED BANNER ================= */
+    .created-banner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: var(--surface-soft);
+      gap: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
     }
-    .recent-item:last-child { margin-bottom: 0; }
-    .slug-text { font-weight: 700; color: var(--accent); }
-    .url-trunc {
-      max-width: 340px;
+
+    .created-url {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .created-url:hover { text-decoration: underline; }
+
+    /* ================= LINK LIST & TABLE ================= */
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .link-row:last-child { margin-bottom: 0; }
+    .link-row:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .link-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .slug-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .slug-text {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .slug-text .domain-dim { color: var(--muted); font-weight: 400; }
+
+    .link-title-tag {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 1px 7px;
+      border-radius: 5px;
+      max-width: 220px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: 0.84rem;
+    }
+
+    .url-trunc {
+      max-width: 440px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
+    .clicks-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .badge.active { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .badge.active::before { background: var(--ok-dot); }
+    .badge.paused { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge.paused::before { background: var(--warn-dot); }
+    .badge.expired { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge.expired::before { background: var(--danger-dot); }
+
+    /* Table */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td {
       text-align: left;
-      padding: 12px 10px;
+      padding: 12px 12px;
       border-bottom: 1px solid var(--border);
       vertical-align: middle;
     }
     th {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--muted);
+      background: var(--bg);
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .badge.active { background: var(--ok-bg); color: var(--ok); }
-    .badge.paused { background: var(--warn-bg); color: var(--warn); }
-    .badge.expired { background: var(--danger-bg); color: var(--danger); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #fcfcfd; }
 
-    /* Calendar */
+    /* ================= CALENDAR ================= */
+    .cal-split {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
     .cal-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
     }
+
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
+
     .cal-head {
       text-align: center;
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 600;
       color: var(--muted);
       padding-bottom: 6px;
     }
+
     .cal-day {
-      aspect-ratio: 1.25 / 1;
-      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+      border: 1px solid transparent;
       border-radius: 8px;
-      background: var(--surface-soft);
+      background: var(--bg);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 600;
-      font-size: 0.88rem;
+      font-weight: 500;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: all 0.12s;
     }
-    .cal-day:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .cal-day.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .cal-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
-    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .cal-day.today:not(.selected) { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
 
-    /* Details Grid */
+    /* ================= DETAILS LAYOUT ================= */
     .details-layout {
       display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 20px;
+      grid-template-columns: 1fr 270px;
+      gap: 18px;
       align-items: start;
     }
-    .qr-box {
+
+    .det-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      background: var(--surface-soft);
+      margin-bottom: 18px;
+    }
+
+    .det-stats {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .qr-card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
       text-align: center;
-    }
-    #qrContainer {
-      background: #fff;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      gap: 14px;
     }
 
-    .check-row {
+    #qrContainer {
+      background: #fff;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      display: inline-flex;
+    }
+
+    .danger-card {
+      border-color: var(--danger-border);
+      background: #fffafa;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 8px;
+      animation: toastIn 0.18s ease-out;
     }
-    .check-row input { width: auto; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      background: var(--text);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      z-index: 100;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Responsive Mobile Drawer */
-    @media (max-width: 860px) {
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 960px) {
+      .cal-split, .details-layout { grid-template-columns: 1fr; }
+      .main-area { padding: 24px 20px; }
+    }
+
+    @media (max-width: 820px) {
       .mobile-bar { display: flex; }
       .app-shell { display: block; }
-      .main-area { padding: 16px; }
+      .main-area { padding: 18px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
       .sidebar {
         position: fixed;
         top: 0;
-        right: -290px;
+        left: -280px;
         height: 100vh;
-        z-index: 40;
-        transition: right 0.22s ease;
-        box-shadow: -8px 0 30px rgba(15, 23, 42, 0.12);
+        transition: left 0.22s ease;
+        box-shadow: 12px 0 32px rgba(9, 9, 11, 0.14);
       }
-      .sidebar.open { right: 0; }
-      .details-layout { grid-template-columns: 1fr; }
+      .sidebar.open { left: 0; }
+      .link-row { flex-direction: column; align-items: flex-start; }
+      .url-trunc { max-width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Unlock Screen -->
+  <!-- ================= AUTH GATE ================= -->
   <div id="authView" class="auth-wrap">
     <div class="auth-card">
-      <div class="auth-illustration">
-        <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-        </svg>
+      <div class="auth-brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="mono">s.pcmb.qzz.io</h1>
+          <p>Admin Link Console</p>
+        </div>
       </div>
-      <h2 style="margin-bottom: 6px;">s.pcmb.qzz.io Admin</h2>
-      <p class="section-sub" style="margin-bottom: 18px;">Enter your Bearer API key to manage short links.</p>
+
       <form id="authForm">
-        <label for="apiKeyInput">API Key</label>
-        <input id="apiKeyInput" type="password" placeholder="Paste API_KEY" required autocomplete="off" />
-        <label class="check-row">
+        <div style="margin-bottom: 14px;">
+          <label for="apiKeyInput">Bearer API Key</label>
+          <input id="apiKeyInput" type="password" placeholder="Enter your API key..." required autocomplete="off" />
+        </div>
+        <label class="check-row" style="margin-bottom: 18px;">
           <input id="rememberKey" type="checkbox" />
-          Remember on this device
+          Keep me signed in on this device
         </label>
-        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 16px;">
-          Unlock Dashboard
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">
+          Unlock Console
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Mobile Top Bar -->
+  <!-- ================= MOBILE HEADER ================= -->
   <div id="mobileBar" class="mobile-bar hidden">
-    <div class="brand">
+    <div class="brand-left">
+      <div class="brand-icon sm">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+        </svg>
+      </div>
+      <span class="mono">s.pcmb.qzz.io</span>
       <span id="mobileDot" class="dot"></span>
-      <span>s.pcmb.qzz.io</span>
     </div>
     <button id="menuToggle" type="button" class="btn btn-sm">Menu</button>
   </div>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
-  <!-- Main App Shell -->
+  <!-- ================= MAIN APP SHELL ================= -->
   <div id="appView" class="app-shell hidden">
 
-    <!-- Left: Active Section Content -->
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-left">
+          <div class="brand-icon sm">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+            </svg>
+          </div>
+          <span class="mono">s.pcmb.qzz.io</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-section="add">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Shorten Link
+          </button>
+          <button class="nav-btn" data-section="all">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+            All Links
+          </button>
+          <button class="nav-btn" data-section="calendar">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Calendar
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="health-card">
+          <div class="health-title">
+            <span>System</span>
+            <span class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">Checking</span></span>
+          </div>
+          <div class="health-grid">
+            <div class="health-metric"><span>Cached</span><strong id="statCache">—</strong></div>
+            <div class="health-metric"><span>RAM</span><strong id="statMem">—</strong></div>
+            <div class="health-metric"><span>Up</span><strong id="statUptime">—</strong></div>
+          </div>
+          <div class="btn-row">
+            <button id="flushCacheBtn" type="button" class="btn btn-sm" style="flex: 1;">Flush Cache</button>
+            <button id="lockBtn" type="button" class="btn btn-danger btn-sm">Lock</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
     <main class="main-area">
 
-      <!-- SECTION 1: ADD LINK + RECENT 3 -->
+      <!-- SECTION 1: SHORTEN LINK + RECENT 3 -->
       <section id="sec-add" class="view-section">
-        <div class="section-header">
+        <div class="page-header">
           <div>
-            <h1 class="section-title">Add Short Link</h1>
-            <p class="section-sub">Create a new link and copy it to your clipboard.</p>
+            <h1 class="page-title">Shorten a link</h1>
+            <p class="page-sub">Create a custom short URL and copy it instantly.</p>
           </div>
         </div>
 
@@ -439,55 +950,85 @@
           <form id="createForm" class="form-grid">
             <div class="full">
               <label for="newUrl">Destination URL *</label>
-              <input id="newUrl" type="url" placeholder="https://example.com/your-target" required />
+              <input id="newUrl" type="url" placeholder="https://example.com/very/long/url" required />
             </div>
+
             <div>
-              <label for="newSlug">Custom Slug (optional)</label>
-              <input id="newSlug" type="text" placeholder="Auto-generated if blank" pattern="[A-Za-z0-9_-]{3,32}" />
+              <label for="newSlug">Short Slug (optional)</label>
+              <div class="input-group">
+                <span class="input-prefix">s.pcmb.qzz.io/</span>
+                <input id="newSlug" type="text" placeholder="auto" pattern="[A-Za-z0-9_-]{3,32}" />
+              </div>
             </div>
+
             <div>
-              <label for="newTitle">Title / Label (optional)</label>
-              <input id="newTitle" type="text" placeholder="e.g. Physics Notes" maxlength="120" />
+              <label for="newTitle">Label / Title (optional)</label>
+              <input id="newTitle" type="text" placeholder="e.g. Physics Notes PDF" maxlength="120" />
             </div>
+
             <div>
               <label for="newRedirect">Redirect Type</label>
               <select id="newRedirect">
-                <option value="302" selected>302 Temporary (tracks edits)</option>
-                <option value="301">301 Permanent (cached)</option>
+                <option value="302" selected>302 Temporary (editable & tracked)</option>
+                <option value="301">301 Permanent (browser cached)</option>
               </select>
             </div>
+
             <div>
-              <label for="newExpires">Expires At (optional)</label>
+              <label for="newExpires">Expiration (optional)</label>
               <input id="newExpires" type="datetime-local" />
             </div>
-            <div class="full">
-              <button type="submit" class="btn btn-primary">Shorten URL</button>
+
+            <div class="full btn-row" style="justify-content: flex-end; margin-top: 4px;">
+              <button type="submit" class="btn btn-primary">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Create Short Link
+              </button>
             </div>
           </form>
+
+          <!-- Instant Result Banner -->
+          <div id="createdBanner" class="created-banner hidden">
+            <div>
+              <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 2px;">Ready to share (copied to clipboard)</div>
+              <a id="createdLinkAnchor" href="#" target="_blank" rel="noopener" class="created-url"></a>
+            </div>
+            <div class="btn-row">
+              <button id="createdCopyBtn" type="button" class="btn btn-sm btn-accent">Copy</button>
+              <button id="createdDetailsBtn" type="button" class="btn btn-sm">Details & QR</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
-          <h3 style="font-size: 1rem; margin-bottom: 12px;">Recent 3 Links</h3>
+          <div class="card-header">
+            <h2 class="card-title">Recent Links</h2>
+            <button type="button" class="btn btn-sm" onclick="switchSection('all')">View all &rarr;</button>
+          </div>
           <div id="recentList">
-            <p class="section-sub">Loading recent links...</p>
+            <div class="empty-state">Loading recent links...</div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 2: ALL LINKS (20 PER PAGE + SEARCH) -->
+      <!-- SECTION 2: ALL LINKS -->
       <section id="sec-all" class="view-section hidden">
-        <div class="section-header">
+        <div class="page-header">
           <div>
-            <h1 class="section-title">All Links</h1>
-            <p class="section-sub">Showing 20 links per page.</p>
+            <h1 class="page-title">All Links</h1>
+            <p class="page-sub">Search, inspect, and manage your short links (20 per page).</p>
           </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchSection('add')">+ New Link</button>
         </div>
 
-        <div class="card">
-          <div class="btn-row" style="justify-content: space-between; margin-bottom: 14px;">
-            <input id="searchInput" type="search" placeholder="Search slug, URL, or title..." style="max-width: 340px;" />
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="search-wrap">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              <input id="searchInput" type="search" placeholder="Search by slug, URL, or title..." />
+            </div>
             <div class="btn-row">
-              <span id="pageInfo" class="section-sub"></span>
+              <span id="pageInfo" class="mono" style="font-size: 0.78rem; color: var(--muted);"></span>
               <button id="prevPage" type="button" class="btn btn-sm">Prev</button>
               <button id="nextPage" type="button" class="btn btn-sm">Next</button>
             </div>
@@ -501,7 +1042,7 @@
                   <th>Destination</th>
                   <th>Status</th>
                   <th>Clicks</th>
-                  <th>Action</th>
+                  <th style="text-align: right;">Actions</th>
                 </tr>
               </thead>
               <tbody id="allLinksBody"></tbody>
@@ -510,66 +1051,78 @@
         </div>
       </section>
 
-      <!-- SECTION 3: CALENDAR VIEW (LOAD SELECTED DATE ONLY) -->
+      <!-- SECTION 3: CALENDAR -->
       <section id="sec-calendar" class="view-section hidden">
-        <div class="section-header">
+        <div class="page-header">
           <div>
-            <h1 class="section-title">Calendar</h1>
-            <p class="section-sub">Select a date to load links created on that day.</p>
+            <h1 class="page-title">Calendar</h1>
+            <p class="page-sub">Pick a date to load links created on that day.</p>
           </div>
         </div>
 
-        <div class="card">
-          <div class="cal-controls">
-            <button id="calPrev" type="button" class="btn btn-sm">&larr; Prev</button>
-            <strong id="calMonthLabel"></strong>
-            <button id="calNext" type="button" class="btn btn-sm">Next &rarr;</button>
+        <div class="cal-split">
+          <div class="card">
+            <div class="cal-controls">
+              <button id="calPrev" type="button" class="btn btn-sm">&larr;</button>
+              <strong id="calMonthLabel" style="font-size: 0.92rem;"></strong>
+              <button id="calNext" type="button" class="btn btn-sm">&rarr;</button>
+            </div>
+            <div class="cal-grid" style="margin-bottom: 6px;">
+              <div class="cal-head">Su</div><div class="cal-head">Mo</div><div class="cal-head">Tu</div>
+              <div class="cal-head">We</div><div class="cal-head">Th</div><div class="cal-head">Fr</div>
+              <div class="cal-head">Sa</div>
+            </div>
+            <div id="calDays" class="cal-grid"></div>
           </div>
-          <div class="cal-grid" style="margin-bottom: 6px;">
-            <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div>
-            <div class="cal-head">Wed</div><div class="cal-head">Thu</div><div class="cal-head">Fri</div>
-            <div class="cal-head">Sat</div>
-          </div>
-          <div id="calDays" class="cal-grid"></div>
-        </div>
 
-        <div class="card">
-          <h3 id="calSelectedLabel" style="font-size: 1rem; margin-bottom: 12px;">Select a date above</h3>
-          <div id="calLinksList">
-            <p class="section-sub">No date selected.</p>
+          <div class="card">
+            <div class="card-header">
+              <h2 id="calSelectedLabel" class="card-title">Select a date</h2>
+            </div>
+            <div id="calLinksList">
+              <div class="empty-state">Choose any date on the calendar to view links created that day.</div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- SECTION 4: LINK DETAILS & EDIT -->
       <section id="sec-details" class="view-section hidden">
-        <div class="section-header">
-          <div>
-            <h1 id="detHeading" class="section-title">Link Details</h1>
-            <p id="detSub" class="section-sub"></p>
-          </div>
+        <div class="page-header">
           <div class="btn-row">
             <button id="detBackBtn" type="button" class="btn btn-sm">&larr; Back</button>
-            <a id="detOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open Link &#8599;</a>
+            <h1 id="detHeading" class="page-title mono" style="font-size: 1.25rem;">/slug</h1>
+            <span id="detBadge" class="badge active">Active</span>
+          </div>
+          <div class="btn-row">
+            <button id="detCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
+            <a id="detOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open &#8599;</a>
           </div>
         </div>
 
-        <div class="card details-layout">
+        <div class="det-hero">
           <div>
-            <div class="btn-row" style="margin-bottom: 16px;">
-              <span id="detBadge" class="badge active">Active</span>
-              <span class="section-sub">Clicks: <strong id="detClicks">0</strong></span>
-              <span class="section-sub">Created: <strong id="detCreated">—</strong></span>
+            <div id="detSub" class="mono" style="font-size: 0.92rem; font-weight: 600; color: var(--accent);"></div>
+            <div class="det-stats">
+              <span>Clicks: <strong id="detClicks" class="mono" style="color: var(--text);">0</strong></span>
+              <span>Created: <strong id="detCreated" style="color: var(--text);">—</strong></span>
             </div>
+          </div>
+        </div>
 
+        <div class="details-layout">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Edit Link Settings</h2>
+            </div>
             <form id="editForm" class="form-grid">
               <div class="full">
                 <label for="editUrl">Destination URL</label>
                 <input id="editUrl" type="url" required />
               </div>
               <div class="full">
-                <label for="editTitle">Title</label>
-                <input id="editTitle" type="text" maxlength="120" />
+                <label for="editTitle">Label / Title</label>
+                <input id="editTitle" type="text" maxlength="120" placeholder="Optional title" />
               </div>
               <div>
                 <label for="editRedirect">Redirect Code</label>
@@ -588,59 +1141,36 @@
                   Remove expiration (never expire)
                 </label>
               </div>
-              <div class="full btn-row" style="margin-top: 8px;">
+              <div class="full btn-row" style="justify-content: flex-end; margin-top: 6px;">
                 <button type="submit" class="btn btn-primary">Save Changes</button>
-                <button id="detToggleBtn" type="button" class="btn">Pause</button>
-                <button id="detCopyBtn" type="button" class="btn">Copy Short URL</button>
-                <button id="detDeleteBtn" type="button" class="btn btn-danger">Delete</button>
               </div>
             </form>
           </div>
 
-          <div class="qr-box">
-            <div id="qrContainer"></div>
-            <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%; justify-content: center;">
-              Download QR PNG
-            </button>
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div class="card qr-card" style="margin-bottom: 0;">
+              <div style="font-size: 0.85rem; font-weight: 600;">QR Code</div>
+              <div id="qrContainer"></div>
+              <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%;">
+                Download PNG
+              </button>
+            </div>
+
+            <div class="card danger-card" style="margin-bottom: 0;">
+              <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">Link Controls</div>
+              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
+                Pause redirects temporarily or permanently delete this slug.
+              </p>
+              <div class="btn-row" style="flex-direction: column; align-items: stretch;">
+                <button id="detToggleBtn" type="button" class="btn btn-sm">Pause Link</button>
+                <button id="detDeleteBtn" type="button" class="btn btn-danger btn-sm">Delete Link</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
     </main>
-
-    <!-- Right: Collapsible Sidebar Menu -->
-    <aside id="sidebar" class="sidebar">
-      <div class="brand">
-        <span id="statusDot" class="dot"></span>
-        <span>s.pcmb.qzz.io</span>
-      </div>
-
-      <nav class="nav-list">
-        <button class="nav-btn active" data-section="add">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          Add Link
-        </button>
-        <button class="nav-btn" data-section="all">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          All Links
-        </button>
-        <button class="nav-btn" data-section="calendar">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          Calendar
-        </button>
-      </nav>
-
-      <div class="sidebar-health">
-        <div class="health-row"><span>Cached Slugs</span><strong id="statCache">—</strong></div>
-        <div class="health-row"><span>Memory</span><strong id="statMem">—</strong></div>
-        <div class="health-row"><span>Uptime</span><strong id="statUptime">—</strong></div>
-        <div class="btn-row" style="margin-top: 6px;">
-          <button id="flushCacheBtn" type="button" class="btn btn-sm" style="flex: 1; justify-content: center;">Flush Cache</button>
-          <button id="lockBtn" type="button" class="btn btn-danger btn-sm">Lock</button>
-        </div>
-      </div>
-    </aside>
-
   </div>
 
   <div id="toast" class="toast hidden"></div>
@@ -653,9 +1183,11 @@
     let currentSection = 'add';
     let previousSection = 'add';
     let selectedLink = null;
+    let lastCreatedLink = null;
     let pageState = { offset: 0, total: 0, query: '', links: [] };
     let calDate = new Date();
     let searchTimer = null;
+    const linkStore = new Map();
 
     const $ = (id) => document.getElementById(id);
 
@@ -671,7 +1203,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function toLocalInputValue(iso) {
@@ -680,6 +1212,19 @@
       if (Number.isNaN(d.getTime())) return '';
       const pad = (n) => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${text}`);
+      } catch {
+        showToast('Clipboard copy failed');
+      }
+    }
+
+    function storeLinks(links) {
+      links.forEach((l) => linkStore.set(l.slug, l));
     }
 
     async function apiFetch(path, options = {}) {
@@ -696,7 +1241,11 @@
       return data;
     }
 
-    // Navigation: show only one section at a time
+    function closeDrawer() {
+      $('sidebar').classList.remove('open');
+      $('drawerBackdrop').classList.remove('open');
+    }
+
     function switchSection(name) {
       if (name !== 'details') previousSection = currentSection === 'details' ? previousSection : currentSection;
       currentSection = name;
@@ -708,7 +1257,7 @@
         btn.classList.toggle('active', btn.dataset.section === name);
       });
 
-      $('sidebar').classList.remove('open');
+      closeDrawer();
 
       if (name === 'add') loadRecent3();
       if (name === 'all') loadAllLinks();
@@ -720,36 +1269,53 @@
         const h = await apiFetch('/api/health');
         $('statusDot').classList.add('online');
         $('mobileDot').classList.add('online');
+        $('statusText').textContent = 'Online';
         $('statCache').textContent = h.cachedSlugs;
-        $('statMem').textContent = `${h.rssMB} MB`;
+        $('statMem').textContent = `${h.rssMB}M`;
         const hrs = Math.floor(h.uptimeSec / 3600);
         const mins = Math.floor((h.uptimeSec % 3600) / 60);
-        $('statUptime').textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        $('statUptime').textContent = hrs > 0 ? `${hrs}h${mins}m` : `${mins}m`;
       } catch {
         $('statusDot').classList.remove('online');
         $('mobileDot').classList.remove('online');
+        $('statusText').textContent = 'Offline';
       }
+    }
+
+    function renderLinkCard(link) {
+      return `
+        <div class="link-row">
+          <div class="link-main">
+            <div class="slug-line">
+              <a href="${escapeHtml(link.shortUrl)}" target="_blank" rel="noopener" class="slug-text">
+                <span class="domain-dim">s.pcmb.qzz.io/</span>${escapeHtml(link.slug)}
+              </a>
+              ${link.title ? `<span class="link-title-tag">${escapeHtml(link.title)}</span>` : ''}
+            </div>
+            <div class="url-trunc">${escapeHtml(link.targetUrl)}</div>
+          </div>
+          <div class="btn-row">
+            <span class="clicks-pill" title="Total clicks">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+              ${Number(link.clicks || 0)}
+            </span>
+            <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
+            <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Manage</button>
+          </div>
+        </div>
+      `;
     }
 
     // Section 1: Recent 3 Links
     async function loadRecent3() {
       const data = await apiFetch('/api/links?limit=3&offset=0');
+      storeLinks(data.links);
       const container = $('recentList');
       if (!data.links.length) {
-        container.innerHTML = '<p class="section-sub">No links created yet.</p>';
+        container.innerHTML = '<div class="empty-state">No links created yet. Shorten your first URL above.</div>';
         return;
       }
-      container.innerHTML = data.links.map((link) => `
-        <div class="recent-item">
-          <div>
-            <div class="slug-text">/${escapeHtml(link.slug)} ${link.title ? `· <span style="color:var(--text);font-weight:500;">${escapeHtml(link.title)}</span>` : ''}</div>
-            <div class="url-trunc">${escapeHtml(link.targetUrl)}</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-sm" data-open-details='${escapeHtml(JSON.stringify(link))}'>Details / Edit</button>
-          </div>
-        </div>
-      `).join('');
+      container.innerHTML = data.links.map(renderLinkCard).join('');
     }
 
     // Section 2: All Links (20 per page)
@@ -757,12 +1323,13 @@
       const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(pageState.offset) });
       if (pageState.query) params.set('q', pageState.query);
       const data = await apiFetch(`/api/links?${params.toString()}`);
+      storeLinks(data.links);
       pageState.total = data.total;
       pageState.links = data.links;
 
       const tbody = $('allLinksBody');
       if (!data.links.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No links found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No links match your search.</td></tr>';
       } else {
         tbody.innerHTML = data.links.map((link) => {
           const badge = link.isExpired
@@ -773,13 +1340,20 @@
           return `
             <tr>
               <td>
-                <div class="slug-text">/${escapeHtml(link.slug)}</div>
-                ${link.title ? `<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(link.title)}</div>` : ''}
+                <div class="slug-line">
+                  <a href="${escapeHtml(link.shortUrl)}" target="_blank" rel="noopener" class="slug-text">/${escapeHtml(link.slug)}</a>
+                </div>
+                ${link.title ? `<div style="font-size:0.76rem;color:var(--muted);">${escapeHtml(link.title)}</div>` : ''}
               </td>
-              <td><div class="url-trunc">${escapeHtml(link.targetUrl)}</div></td>
+              <td><div class="url-trunc" style="max-width:300px;">${escapeHtml(link.targetUrl)}</div></td>
               <td>${badge}</td>
-              <td><strong>${Number(link.clicks || 0)}</strong></td>
-              <td><button class="btn btn-sm" data-open-details='${escapeHtml(JSON.stringify(link))}'>Details / Edit</button></td>
+              <td><span class="clicks-pill">${Number(link.clicks || 0)}</span></td>
+              <td style="text-align:right;">
+                <div class="btn-row" style="justify-content:flex-end;">
+                  <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
+                  <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Manage</button>
+                </div>
+              </td>
             </tr>
           `;
         }).join('');
@@ -792,7 +1366,7 @@
       $('nextPage').disabled = pageState.offset + PAGE_SIZE >= data.total;
     }
 
-    // Section 3: Calendar (on-demand per selected date)
+    // Section 3: Calendar
     function renderCalendar() {
       const year = calDate.getFullYear();
       const month = calDate.getMonth();
@@ -814,28 +1388,24 @@
     async function loadLinksForDate(year, month, day) {
       const start = new Date(year, month, day, 0, 0, 0, 0).toISOString();
       const end = new Date(year, month, day, 23, 59, 59, 999).toISOString();
-      $('calSelectedLabel').textContent = `Links created on ${new Date(year, month, day).toDateString()}`;
-      $('calLinksList').innerHTML = '<p class="section-sub">Loading...</p>';
+      $('calSelectedLabel').textContent = new Date(year, month, day).toLocaleDateString(undefined, {
+        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+      });
+      $('calLinksList').innerHTML = '<div class="empty-state">Loading links...</div>';
 
       const data = await apiFetch(`/api/links?from=${encodeURIComponent(start)}&to=${encodeURIComponent(end)}&limit=50`);
+      storeLinks(data.links);
       if (!data.links.length) {
-        $('calLinksList').innerHTML = '<p class="section-sub">No links created on this date.</p>';
+        $('calLinksList').innerHTML = '<div class="empty-state">No links created on this date.</div>';
         return;
       }
-      $('calLinksList').innerHTML = data.links.map((link) => `
-        <div class="recent-item">
-          <div>
-            <div class="slug-text">/${escapeHtml(link.slug)}</div>
-            <div class="url-trunc">${escapeHtml(link.targetUrl)}</div>
-          </div>
-          <button class="btn btn-sm" data-open-details='${escapeHtml(JSON.stringify(link))}'>Details / Edit</button>
-        </div>
-      `).join('');
+      $('calLinksList').innerHTML = data.links.map(renderLinkCard).join('');
     }
 
     // Section 4: Details & Edit
     function openDetails(link) {
       selectedLink = link;
+      linkStore.set(link.slug, link);
       $('detHeading').textContent = `/${link.slug}`;
       $('detSub').textContent = link.shortUrl;
       $('detOpenBtn').href = link.shortUrl;
@@ -846,24 +1416,23 @@
       badge.className = 'badge ' + (link.isExpired ? 'expired' : link.isActive ? 'active' : 'paused');
       badge.textContent = link.isExpired ? 'Expired' : link.isActive ? 'Active' : 'Paused';
 
-      $('detToggleBtn').textContent = link.isActive ? 'Pause' : 'Enable';
+      $('detToggleBtn').textContent = link.isActive ? 'Pause Link' : 'Enable Link';
       $('editUrl').value = link.targetUrl;
       $('editTitle').value = link.title || '';
       $('editRedirect').value = String(link.redirectCode || 302);
       $('editExpires').value = toLocalInputValue(link.expiresAt);
       $('clearExpiry').checked = false;
 
-      // Render QR Code
       const qrEl = $('qrContainer');
       qrEl.innerHTML = '';
       if (window.QRCode) {
-        new QRCode(qrEl, { text: link.shortUrl, width: 160, height: 160 });
+        new QRCode(qrEl, { text: link.shortUrl, width: 164, height: 164, colorDark: '#09090b', colorLight: '#ffffff' });
       }
 
       switchSection('details');
     }
 
-    // Event Listeners
+    // ================= EVENT LISTENERS =================
     $('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       apiKey = $('apiKeyInput').value.trim();
@@ -881,7 +1450,11 @@
       }
     });
 
-    $('menuToggle').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+    $('menuToggle').addEventListener('click', () => {
+      $('sidebar').classList.toggle('open');
+      $('drawerBackdrop').classList.toggle('open');
+    });
+    $('drawerBackdrop').addEventListener('click', closeDrawer);
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchSection(btn.dataset.section));
@@ -892,6 +1465,7 @@
       sessionStorage.removeItem('shortener_key');
       localStorage.removeItem('shortener_key');
       $('apiKeyInput').value = '';
+      closeDrawer();
       $('appView').classList.add('hidden');
       $('mobileBar').classList.add('hidden');
       $('authView').classList.remove('hidden');
@@ -916,7 +1490,14 @@
 
       try {
         const created = await apiFetch('/api/shorten', { method: 'POST', body: JSON.stringify(body) });
+        lastCreatedLink = created;
+        linkStore.set(created.slug, created);
         $('createForm').reset();
+
+        $('createdLinkAnchor').href = created.shortUrl;
+        $('createdLinkAnchor').textContent = created.shortUrl;
+        $('createdBanner').classList.remove('hidden');
+
         await navigator.clipboard?.writeText(created.shortUrl).catch(() => {});
         showToast(`Created & copied: ${created.shortUrl}`);
         await loadRecent3();
@@ -924,6 +1505,14 @@
       } catch (err) {
         showToast(err.message);
       }
+    });
+
+    $('createdCopyBtn').addEventListener('click', () => {
+      if (lastCreatedLink) copyText(lastCreatedLink.shortUrl);
+    });
+
+    $('createdDetailsBtn').addEventListener('click', () => {
+      if (lastCreatedLink) openDetails(lastCreatedLink);
     });
 
     $('searchInput').addEventListener('input', (e) => {
@@ -965,18 +1554,20 @@
     });
 
     document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-open-details]');
-      if (!btn) return;
-      openDetails(JSON.parse(btn.getAttribute('data-open-details')));
+      const copyBtn = e.target.closest('[data-copy-url]');
+      if (copyBtn) {
+        copyText(copyBtn.getAttribute('data-copy-url'));
+        return;
+      }
+      const detBtn = e.target.closest('[data-open-slug]');
+      if (detBtn) {
+        const link = linkStore.get(detBtn.getAttribute('data-open-slug'));
+        if (link) openDetails(link);
+      }
     });
 
     $('detBackBtn').addEventListener('click', () => switchSection(previousSection || 'add'));
-
-    $('detCopyBtn').addEventListener('click', async () => {
-      if (!selectedLink) return;
-      await navigator.clipboard.writeText(selectedLink.shortUrl);
-      showToast(`Copied ${selectedLink.shortUrl}`);
-    });
+    $('detCopyBtn').addEventListener('click', () => { if (selectedLink) copyText(selectedLink.shortUrl); });
 
     $('detToggleBtn').addEventListener('click', async () => {
       if (!selectedLink) return;
