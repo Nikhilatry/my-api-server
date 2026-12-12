@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>s.pcmb.qzz.io — Link Manager</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #fafafa;
@@ -358,6 +359,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -404,7 +406,6 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Prefix input for domain + slug */
     .input-group {
       display: flex;
       align-items: stretch;
@@ -441,7 +442,6 @@
       font-size: 0.86rem;
     }
 
-    /* Search input with icon */
     .search-wrap {
       position: relative;
       flex: 1;
@@ -457,9 +457,7 @@
       pointer-events: none;
     }
 
-    .search-wrap input {
-      padding-left: 34px;
-    }
+    .search-wrap input { padding-left: 34px; }
 
     .check-row {
       display: inline-flex;
@@ -533,7 +531,34 @@
     }
 
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-    .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+    /* Segmented toggle for 7d / 30d / 90d */
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
 
     /* ================= JUST CREATED BANNER ================= */
     .created-banner {
@@ -577,10 +602,7 @@
       box-shadow: var(--shadow-xs);
     }
 
-    .link-main {
-      min-width: 0;
-      flex: 1;
-    }
+    .link-main { min-width: 0; flex: 1; }
 
     .slug-line {
       display: flex;
@@ -657,7 +679,6 @@
     .badge.expired { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     .badge.expired::before { background: var(--danger-dot); }
 
-    /* Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td {
@@ -725,7 +746,7 @@
     .cal-day.today:not(.selected) { border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
 
-    /* ================= DETAILS LAYOUT ================= */
+    /* ================= DETAILS & ANALYTICS ================= */
     .details-layout {
       display: grid;
       grid-template-columns: 1fr 270px;
@@ -756,6 +777,109 @@
       color: var(--muted);
     }
 
+    /* Analytics KPI + Chart + Breakdowns */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    .breakdown-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+    }
+
+    .breakdown-title {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .bar-name {
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-count {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     .qr-card {
       display: flex;
       flex-direction: column;
@@ -780,9 +904,9 @@
 
     .empty-state {
       text-align: center;
-      padding: 36px 16px;
+      padding: 32px 16px;
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     /* ================= TOAST ================= */
@@ -818,7 +942,7 @@
       .mobile-bar { display: flex; }
       .app-shell { display: block; }
       .main-area { padding: 18px 16px; }
-      .form-grid { grid-template-columns: 1fr; }
+      .form-grid, .kpi-grid { grid-template-columns: 1fr; }
       .sidebar {
         position: fixed;
         top: 0;
@@ -995,7 +1119,7 @@
             </div>
             <div class="btn-row">
               <button id="createdCopyBtn" type="button" class="btn btn-sm btn-accent">Copy</button>
-              <button id="createdDetailsBtn" type="button" class="btn btn-sm">Details & QR</button>
+              <button id="createdDetailsBtn" type="button" class="btn btn-sm">Analytics & QR</button>
             </div>
           </div>
         </div>
@@ -1086,7 +1210,7 @@
         </div>
       </section>
 
-      <!-- SECTION 4: LINK DETAILS & EDIT -->
+      <!-- SECTION 4: LINK DETAILS, ANALYTICS & EDIT -->
       <section id="sec-details" class="view-section hidden">
         <div class="page-header">
           <div class="btn-row">
@@ -1104,8 +1228,69 @@
           <div>
             <div id="detSub" class="mono" style="font-size: 0.92rem; font-weight: 600; color: var(--accent);"></div>
             <div class="det-stats">
-              <span>Clicks: <strong id="detClicks" class="mono" style="color: var(--text);">0</strong></span>
+              <span>All-time Clicks: <strong id="detClicks" class="mono" style="color: var(--text);">0</strong></span>
               <span>Created: <strong id="detCreated" style="color: var(--text);">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Click Analytics Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Click Analytics</h2>
+              <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
+            </div>
+            <div class="seg-group" id="analyticsRange">
+              <button type="button" class="seg-btn active" data-days="7">7d</button>
+              <button type="button" class="seg-btn" data-days="30">30d</button>
+              <button type="button" class="seg-btn" data-days="90">90d</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Clicks in Range</div>
+              <div id="kpiTotal" class="kpi-val">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Human Clicks</div>
+              <div id="kpiHuman" class="kpi-val">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Bot / Preview</div>
+              <div id="kpiBots" class="kpi-val">—</div>
+            </div>
+          </div>
+
+          <div id="analyticsStatus" class="empty-state hidden"></div>
+
+          <div id="analyticsContent">
+            <div class="chart-box">
+              <canvas id="clicksChart"></canvas>
+            </div>
+
+            <div class="breakdown-grid">
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Referrers</div>
+                <div id="bdReferrers" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Countries</div>
+                <div id="bdCountries" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Devices</div>
+                <div id="bdDevices" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Browsers</div>
+                <div id="bdBrowsers" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Operating Systems</div>
+                <div id="bdOs" class="bar-list"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1187,6 +1372,8 @@
     let pageState = { offset: 0, total: 0, query: '', links: [] };
     let calDate = new Date();
     let searchTimer = null;
+    let analyticsDays = 7;
+    let analyticsChart = null;
     const linkStore = new Map();
 
     const $ = (id) => document.getElementById(id);
@@ -1402,6 +1589,130 @@
       $('calLinksList').innerHTML = data.links.map(renderLinkCard).join('');
     }
 
+    // Section 4: Analytics Rendering
+    function renderBreakdown(containerId, items, total) {
+      const el = $(containerId);
+      if (!items || !items.length) {
+        el.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);">No data yet</div>';
+        return;
+      }
+      const maxVal = Math.max(...items.map((i) => i.count), 1);
+      el.innerHTML = items.map((item) => {
+        const pct = Math.round((item.count / maxVal) * 100);
+        const share = total > 0 ? Math.round((item.count / total) * 100) : 0;
+        return `
+          <div class="bar-item">
+            <div class="bar-meta">
+              <span class="bar-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+              <span class="bar-count">${item.count} (${share}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderClicksChart(daily) {
+      const canvas = $('clicksChart');
+      if (!canvas || !window.Chart) return;
+      if (analyticsChart) {
+        analyticsChart.destroy();
+        analyticsChart = null;
+      }
+
+      const labels = daily.map((d) => {
+        const dt = new Date(`${d.date}T00:00:00Z`);
+        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+      });
+      const values = daily.map((d) => d.clicks);
+
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 220);
+      grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
+      grad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+      analyticsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Clicks',
+            data: values,
+            borderColor: '#4f46e5',
+            backgroundColor: grad,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3,
+            pointRadius: daily.length > 30 ? 0 : 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: '#4f46e5'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#18181b',
+              padding: 10,
+              cornerRadius: 8,
+              displayColors: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#71717a', maxTicksLimit: 8, font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f4f4f5' },
+              ticks: { color: '#71717a', precision: 0, font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    async function loadAnalytics(slug, days = analyticsDays) {
+      analyticsDays = days;
+      $('analyticsSubtitle').textContent = `Last ${days} days`;
+      document.querySelectorAll('#analyticsRange .seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.days) === days);
+      });
+
+      $('kpiTotal').textContent = '…';
+      $('kpiHuman').textContent = '…';
+      $('kpiBots').textContent = '…';
+      $('analyticsStatus').classList.add('hidden');
+      $('analyticsContent').classList.remove('hidden');
+
+      try {
+        const data = await apiFetch(`/api/links/${encodeURIComponent(slug)}/analytics?days=${days}`);
+        $('kpiTotal').textContent = data.totalInRange;
+        $('kpiHuman').textContent = data.humanClicks;
+        $('kpiBots').textContent = data.botClicks;
+
+        renderClicksChart(data.daily || []);
+        renderBreakdown('bdReferrers', data.referrers, data.totalInRange);
+        renderBreakdown('bdCountries', data.countries, data.totalInRange);
+        renderBreakdown('bdDevices', data.devices, data.totalInRange);
+        renderBreakdown('bdBrowsers', data.browsers, data.totalInRange);
+        renderBreakdown('bdOs', data.os, data.totalInRange);
+      } catch (err) {
+        $('kpiTotal').textContent = '—';
+        $('kpiHuman').textContent = '—';
+        $('kpiBots').textContent = '—';
+        $('analyticsContent').classList.add('hidden');
+        $('analyticsStatus').textContent = `Unable to load analytics: ${err.message}`;
+        $('analyticsStatus').classList.remove('hidden');
+      }
+    }
+
     // Section 4: Details & Edit
     function openDetails(link) {
       selectedLink = link;
@@ -1430,6 +1741,7 @@
       }
 
       switchSection('details');
+      loadAnalytics(link.slug, analyticsDays);
     }
 
     // ================= EVENT LISTENERS =================
@@ -1458,6 +1770,12 @@
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchSection(btn.dataset.section));
+    });
+
+    $('analyticsRange').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn[data-days]');
+      if (!btn || !selectedLink) return;
+      loadAnalytics(selectedLink.slug, Number(btn.dataset.days));
     });
 
     $('lockBtn').addEventListener('click', () => {
