@@ -144,6 +144,7 @@ function renderErrorHtml({
   const safeTitle = escapeHtmlAttr(title);
   const safeMessage = escapeHtmlAttr(message);
   const safeImg = escapeHtmlAttr(ERROR_IMAGE_URL);
+  const safeHost = escapeHtmlAttr(PUBLIC_HOST || 's.pcmb.qzz.io');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -152,59 +153,90 @@ function renderErrorHtml({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeCode} — ${safeTitle}</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #f5f7ff;
-      color: #0f172a;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background-color: #fafafa;
+      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #09090b;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 16px;
-      text-align: center;
-      overflow: hidden;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
     }
-    img {
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 16px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(9, 9, 11, 0.06);
+    }
+    .art {
       display: block;
-      max-width: min(92vw, 640px);
-      max-height: 62vh;
+      margin: 0 auto 20px;
+      max-width: 100%;
+      max-height: 210px;
       width: auto;
       height: auto;
-      border-radius: 12px;
+      border-radius: 10px;
       object-fit: contain;
     }
-    .code {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #475569;
-      background: #e2e8f0;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
       padding: 3px 10px;
       border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ef4444;
     }
     h1 {
-      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-size: 1.35rem;
       font-weight: 700;
-      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
     }
     p {
-      max-width: 460px;
-      font-size: 0.95rem;
-      color: #475569;
-      line-height: 1.45;
+      font-size: 0.92rem;
+      color: #52525b;
+      line-height: 1.5;
+    }
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #f4f4f5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #71717a;
     }
   </style>
 </head>
 <body>
-  <img src="${safeImg}" alt="${safeCode} ${safeTitle}" referrerpolicy="no-referrer-when-downgrade" />
-  <span class="code">Error ${safeCode}</span>
-  <h1>${safeTitle}</h1>
-  <p>${safeMessage}</p>
+  <main class="card">
+    <img class="art" src="${safeImg}" alt="${safeCode} ${safeTitle}" referrerpolicy="no-referrer-when-downgrade" onerror="this.style.display='none'" />
+    <span class="pill">HTTP ${safeCode}</span>
+    <h1>${safeTitle}</h1>
+    <p>${safeMessage}</p>
+    <div class="footer">${safeHost}</div>
+  </main>
 </body>
 </html>`;
 }
@@ -398,12 +430,70 @@ async function insertShortLink({ slug, targetUrl, title, expiresAt, redirectCode
   });
 }
 
+// --- Click Analytics Helpers ---
+function parseClickMetadata(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  const rawRef = String(req.headers['referer'] || req.headers['referrer'] || '');
+
+  let referrer = 'Direct';
+  if (rawRef) {
+    try {
+      referrer = new URL(rawRef).hostname.replace(/^www\./, '').toLowerCase() || 'Direct';
+    } catch {
+      referrer = 'Direct';
+    }
+  }
+
+  const isBot = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|preview|curl|wget|python-requests/i.test(ua);
+
+  let device = 'Desktop';
+  if (isBot) device = 'Bot';
+  else if (/ipad|tablet|playbook|silk/i.test(ua)) device = 'Tablet';
+  else if (/mobile|iphone|ipod|android.*mobile|windows phone/i.test(ua)) device = 'Mobile';
+
+  let os = 'Other';
+  if (/windows/i.test(ua)) os = 'Windows';
+  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/mac os x|macintosh/i.test(ua)) os = 'macOS';
+  else if (/linux/i.test(ua)) os = 'Linux';
+
+  let browser = 'Other';
+  if (/edg\//i.test(ua)) browser = 'Edge';
+  else if (/opr\/|opera/i.test(ua)) browser = 'Opera';
+  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
+  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+  else if (/safari/i.test(ua)) browser = 'Safari';
+
+  const country = String(req.headers['cf-ipcountry'] || 'Unknown').toUpperCase().slice(0, 16);
+  const city = req.headers['cf-ipcity'] ? String(req.headers['cf-ipcity']).slice(0, 64) : null;
+
+  return { referrer, country, city, device, browser, os, is_bot: isBot };
+}
+
+function logLinkClick(slug, req) {
+  const meta = parseClickMetadata(req);
+
+  // 1. Increment total counter (existing RPC)
+  sbFetch('/rest/v1/rpc/increment_link_click', {
+    method: 'POST',
+    body: JSON.stringify({ p_slug: slug })
+  }).catch((err) => console.error('[Click Increment Error]:', err.message));
+
+  // 2. Insert detailed click event
+  sbFetch('/rest/v1/link_clicks', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify([{ slug, ...meta }])
+  }).catch((err) => console.error('[Click Log Error]:', err.message));
+}
+
 // --- System Routes ---
 app.get('/', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'url-shortener-api',
-    version: '2.0.0',
+    version: '2.1.0',
     host: BASE_PUBLIC_URL,
     timestamp: new Date().toISOString()
   });
@@ -619,6 +709,75 @@ app.get('/api/links', requireAuth, async (req, res) => {
   }
 });
 
+// Detailed click analytics for a slug (7, 30, or 90 days)
+app.get('/api/links/:slug/analytics', requireAuth, async (req, res) => {
+  const slug = req.params.slug;
+  if (!SLUG_REGEX.test(slug)) {
+    return res.status(400).json({ error: 'Invalid slug format' });
+  }
+
+  const days = Math.min(Math.max(Number(req.query.days) || 7, 1), 90);
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+
+  try {
+    const query = `/rest/v1/link_clicks?slug=eq.${encodeURIComponent(slug)}&clicked_at=gte.${encodeURIComponent(since)}&select=clicked_at,referrer,country,device,browser,os,is_bot&order=clicked_at.asc&limit=5000`;
+    const response = await sbFetch(query, { method: 'GET' });
+    if (!response.ok) {
+      return res.status(502).json({ error: 'Analytics query failed' });
+    }
+
+    const rows = await response.json();
+
+    const dailyMap = new Map();
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      dailyMap.set(d, 0);
+    }
+
+    const tally = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+    const referrers = new Map();
+    const countries = new Map();
+    const devices = new Map();
+    const browsers = new Map();
+    const osMap = new Map();
+    let botClicks = 0;
+
+    for (const r of rows) {
+      const day = String(r.clicked_at || '').slice(0, 10);
+      if (dailyMap.has(day)) dailyMap.set(day, dailyMap.get(day) + 1);
+      if (r.is_bot) botClicks += 1;
+      tally(referrers, r.referrer || 'Direct');
+      tally(countries, r.country || 'Unknown');
+      tally(devices, r.device || 'Desktop');
+      tally(browsers, r.browser || 'Other');
+      tally(osMap, r.os || 'Other');
+    }
+
+    const toTop = (map, limit = 6) =>
+      [...map.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit)
+        .map(([name, count]) => ({ name, count }));
+
+    return res.status(200).json({
+      slug,
+      days,
+      totalInRange: rows.length,
+      humanClicks: rows.length - botClicks,
+      botClicks,
+      daily: [...dailyMap.entries()].map(([date, clicks]) => ({ date, clicks })),
+      referrers: toTop(referrers),
+      countries: toTop(countries),
+      devices: toTop(devices),
+      browsers: toTop(browsers),
+      os: toTop(osMap)
+    });
+  } catch (err) {
+    console.error('[GET /api/links/:slug/analytics]:', err.message);
+    return res.status(500).json({ error: 'Failed to load analytics' });
+  }
+});
+
 // Update an existing short link
 app.patch('/api/links/:slug', requireAuth, async (req, res) => {
   const slug = req.params.slug;
@@ -788,11 +947,8 @@ app.get('/:slug', redirectLimiter, async (req, res) => {
       return sendErrorPage(res, 410, 'Link Unavailable', reason);
     }
 
-    // Fire-and-forget click increment
-    sbFetch('/rest/v1/rpc/increment_link_click', {
-      method: 'POST',
-      body: JSON.stringify({ p_slug: slug })
-    }).catch((err) => console.error('[Click Increment Error]:', err.message));
+    // Fire-and-forget click increment + analytics log
+    logLinkClick(slug, req);
 
     return res.redirect(link.redirectCode, link.targetUrl);
   } catch (err) {
@@ -827,7 +983,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const server = app.listen(PORT, '0.0.0.0', () => {
-  console.log(`URL Shortener API v2 listening on 0.0.0.0:${PORT} (${BASE_PUBLIC_URL})`);
+  console.log(`URL Shortener API v2.1 listening on 0.0.0.0:${PORT} (${BASE_PUBLIC_URL})`);
 });
 
 server.keepAliveTimeout = 65000;
