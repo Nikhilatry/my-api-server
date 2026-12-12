@@ -66,6 +66,11 @@
     .hidden { display: none !important; }
     .mono { font-family: var(--mono); }
 
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinning svg { animation: spin 0.7s linear infinite; }
+
     /* ================= AUTH GATE ================= */
     .auth-wrap {
       min-height: 100vh;
@@ -231,10 +236,7 @@
       box-shadow: var(--shadow-xs);
     }
 
-    .nav-btn svg {
-      color: var(--muted);
-      flex-shrink: 0;
-    }
+    .nav-btn svg { color: var(--muted); flex-shrink: 0; }
     .nav-btn.active svg { color: var(--accent); }
 
     .sidebar-footer {
@@ -386,6 +388,12 @@
       margin-bottom: 6px;
     }
 
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
     input, select {
       width: 100%;
       padding: 9px 12px;
@@ -531,8 +539,9 @@
     }
 
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-xs { padding: 3px 8px; font-size: 0.74rem; border-radius: 6px; }
 
-    /* Segmented toggle for 7d / 30d / 90d */
+    /* Segmented toggle */
     .seg-group {
       display: inline-flex;
       background: var(--surface-subtle);
@@ -558,6 +567,35 @@
       background: var(--surface);
       color: var(--text);
       box-shadow: var(--shadow-xs);
+    }
+
+    /* Details View Tabs */
+    .view-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
 
     /* ================= JUST CREATED BANNER ================= */
@@ -679,6 +717,19 @@
     .badge.expired { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     .badge.expired::before { background: var(--danger-dot); }
 
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td {
@@ -746,38 +797,73 @@
     .cal-day.today:not(.selected) { border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
 
-    /* ================= DETAILS & ANALYTICS ================= */
-    .details-layout {
-      display: grid;
-      grid-template-columns: 1fr 270px;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .det-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px;
+    /* ================= DETAILS OVERVIEW CARD ================= */
+    .det-overview {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-xs);
       margin-bottom: 18px;
     }
 
-    .det-stats {
+    .det-top-row {
       display: flex;
-      align-items: center;
-      gap: 18px;
       flex-wrap: wrap;
-      margin-top: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
 
-    /* Analytics KPI + Chart + Breakdowns */
+    .det-short-url {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .det-short-url:hover { text-decoration: underline; }
+
+    .det-target-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      max-width: 640px;
+    }
+    .det-target-row a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .det-target-row a:hover { text-decoration: underline; color: var(--text); }
+
+    .det-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .det-meta-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .det-meta-item strong {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* ================= ANALYTICS ================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -804,14 +890,21 @@
 
     .chart-box {
       position: relative;
-      height: 220px;
+      height: 230px;
       width: 100%;
       margin-bottom: 20px;
     }
 
-    .breakdown-grid {
+    /* Balanced 2 + 3 breakdown layout (no orphan 5th card) */
+    .breakdown-row-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .breakdown-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -819,7 +912,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 13px 14px;
+      padding: 14px 16px;
     }
 
     .breakdown-title {
@@ -834,13 +927,13 @@
     .bar-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .bar-item {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .bar-meta {
@@ -878,6 +971,27 @@
       background: var(--accent);
       border-radius: 999px;
       transition: width 0.25s ease;
+    }
+
+    /* ================= EDIT VIEW LAYOUT ================= */
+    .edit-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .edit-section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .qr-card {
@@ -934,7 +1048,8 @@
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .cal-split, .details-layout { grid-template-columns: 1fr; }
+      .cal-split, .edit-layout { grid-template-columns: 1fr; }
+      .breakdown-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .main-area { padding: 24px 20px; }
     }
 
@@ -942,7 +1057,8 @@
       .mobile-bar { display: flex; }
       .app-shell { display: block; }
       .main-area { padding: 18px 16px; }
-      .form-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid, .kpi-grid, .breakdown-row-2, .breakdown-row-3 { grid-template-columns: 1fr; }
+      .det-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sidebar {
         position: fixed;
         top: 0;
@@ -1119,7 +1235,7 @@
             </div>
             <div class="btn-row">
               <button id="createdCopyBtn" type="button" class="btn btn-sm btn-accent">Copy</button>
-              <button id="createdDetailsBtn" type="button" class="btn btn-sm">Analytics & QR</button>
+              <button id="createdDetailsBtn" type="button" class="btn btn-sm">View Details</button>
             </div>
           </div>
         </div>
@@ -1210,13 +1326,14 @@
         </div>
       </section>
 
-      <!-- SECTION 4: LINK DETAILS, ANALYTICS & EDIT -->
+      <!-- SECTION 4: LINK DETAILS (SEPARATE ANALYTICS & EDIT TABS) -->
       <section id="sec-details" class="view-section hidden">
-        <div class="page-header">
+        <div class="page-header" style="margin-bottom: 16px;">
           <div class="btn-row">
             <button id="detBackBtn" type="button" class="btn btn-sm">&larr; Back</button>
             <h1 id="detHeading" class="page-title mono" style="font-size: 1.25rem;">/slug</h1>
             <span id="detBadge" class="badge active">Active</span>
+            <span id="detCodePill" class="code-pill">302</span>
           </div>
           <div class="btn-row">
             <button id="detCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
@@ -1224,131 +1341,204 @@
           </div>
         </div>
 
-        <div class="det-hero">
-          <div>
-            <div id="detSub" class="mono" style="font-size: 0.92rem; font-weight: 600; color: var(--accent);"></div>
-            <div class="det-stats">
-              <span>All-time Clicks: <strong id="detClicks" class="mono" style="color: var(--text);">0</strong></span>
-              <span>Created: <strong id="detCreated" style="color: var(--text);">—</strong></span>
+        <!-- Improved Link Overview Card -->
+        <div class="det-overview">
+          <div class="det-top-row">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <a id="detSub" href="#" target="_blank" rel="noopener" class="det-short-url"></a>
+                <span id="detTitleTag" class="link-title-tag hidden"></span>
+              </div>
+              <div class="det-target-row">
+                <span>&rarr;</span>
+                <a id="detTargetLink" href="#" target="_blank" rel="noopener"></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="det-meta-grid">
+            <div class="det-meta-item">
+              <span>All-Time Clicks</span>
+              <strong id="detClicks" class="mono">0</strong>
+            </div>
+            <div class="det-meta-item">
+              <span>Created</span>
+              <strong id="detCreated">—</strong>
+            </div>
+            <div class="det-meta-item">
+              <span>Last Clicked</span>
+              <strong id="detLastClicked">Never</strong>
+            </div>
+            <div class="det-meta-item">
+              <span>Expiration</span>
+              <strong id="detExpiresLabel">Never</strong>
             </div>
           </div>
         </div>
 
-        <!-- Click Analytics Card -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Click Analytics</h2>
-              <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
-            </div>
-            <div class="seg-group" id="analyticsRange">
-              <button type="button" class="seg-btn active" data-days="7">7d</button>
-              <button type="button" class="seg-btn" data-days="30">30d</button>
-              <button type="button" class="seg-btn" data-days="90">90d</button>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi-box">
-              <div class="kpi-label">Clicks in Range</div>
-              <div id="kpiTotal" class="kpi-val">—</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Human Clicks</div>
-              <div id="kpiHuman" class="kpi-val">—</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Bot / Preview</div>
-              <div id="kpiBots" class="kpi-val">—</div>
-            </div>
-          </div>
-
-          <div id="analyticsStatus" class="empty-state hidden"></div>
-
-          <div id="analyticsContent">
-            <div class="chart-box">
-              <canvas id="clicksChart"></canvas>
-            </div>
-
-            <div class="breakdown-grid">
-              <div class="breakdown-panel">
-                <div class="breakdown-title">Referrers</div>
-                <div id="bdReferrers" class="bar-list"></div>
-              </div>
-              <div class="breakdown-panel">
-                <div class="breakdown-title">Countries</div>
-                <div id="bdCountries" class="bar-list"></div>
-              </div>
-              <div class="breakdown-panel">
-                <div class="breakdown-title">Devices</div>
-                <div id="bdDevices" class="bar-list"></div>
-              </div>
-              <div class="breakdown-panel">
-                <div class="breakdown-title">Browsers</div>
-                <div id="bdBrowsers" class="bar-list"></div>
-              </div>
-              <div class="breakdown-panel">
-                <div class="breakdown-title">Operating Systems</div>
-                <div id="bdOs" class="bar-list"></div>
-              </div>
-            </div>
-          </div>
+        <!-- View Switcher Tabs -->
+        <div class="view-tabs" id="detailTabs">
+          <button type="button" class="view-tab active" data-tab="analytics">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Analytics
+          </button>
+          <button type="button" class="view-tab" data-tab="edit">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Edit &amp; Settings
+          </button>
         </div>
 
-        <div class="details-layout">
+        <!-- TAB 1: ANALYTICS VIEW -->
+        <div id="tab-analytics" class="detail-pane">
           <div class="card">
             <div class="card-header">
-              <h2 class="card-title">Edit Link Settings</h2>
+              <div>
+                <h2 class="card-title">Click Performance</h2>
+                <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
+              </div>
+              <div class="btn-row">
+                <button id="refreshAnalyticsBtn" type="button" class="btn btn-sm" title="Refresh analytics">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  Refresh
+                </button>
+                <div class="seg-group" id="analyticsRange">
+                  <button type="button" class="seg-btn active" data-days="7">7d</button>
+                  <button type="button" class="seg-btn" data-days="30">30d</button>
+                  <button type="button" class="seg-btn" data-days="90">90d</button>
+                </div>
+              </div>
             </div>
-            <form id="editForm" class="form-grid">
-              <div class="full">
-                <label for="editUrl">Destination URL</label>
-                <input id="editUrl" type="url" required />
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">Clicks in Range</div>
+                <div id="kpiTotal" class="kpi-val">—</div>
               </div>
-              <div class="full">
-                <label for="editTitle">Label / Title</label>
-                <input id="editTitle" type="text" maxlength="120" placeholder="Optional title" />
+              <div class="kpi-box">
+                <div class="kpi-label">Human Clicks</div>
+                <div id="kpiHuman" class="kpi-val">—</div>
               </div>
-              <div>
-                <label for="editRedirect">Redirect Code</label>
-                <select id="editRedirect">
-                  <option value="302">302 Temporary</option>
-                  <option value="301">301 Permanent</option>
-                </select>
+              <div class="kpi-box">
+                <div class="kpi-label">Bot / Preview</div>
+                <div id="kpiBots" class="kpi-val">—</div>
               </div>
-              <div>
-                <label for="editExpires">Expires At</label>
-                <input id="editExpires" type="datetime-local" />
+            </div>
+
+            <div id="analyticsStatus" class="empty-state hidden"></div>
+
+            <div id="analyticsContent">
+              <div class="chart-box">
+                <canvas id="clicksChart"></canvas>
               </div>
-              <div class="full">
-                <label class="check-row">
-                  <input id="clearExpiry" type="checkbox" />
-                  Remove expiration (never expire)
-                </label>
+
+              <!-- Balanced 2-col + 3-col grid -->
+              <div class="breakdown-row-2">
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Referrers</div>
+                  <div id="bdReferrers" class="bar-list"></div>
+                </div>
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Countries</div>
+                  <div id="bdCountries" class="bar-list"></div>
+                </div>
               </div>
-              <div class="full btn-row" style="justify-content: flex-end; margin-top: 6px;">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
+
+              <div class="breakdown-row-3">
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Devices</div>
+                  <div id="bdDevices" class="bar-list"></div>
+                </div>
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Browsers</div>
+                  <div id="bdBrowsers" class="bar-list"></div>
+                </div>
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Operating Systems</div>
+                  <div id="bdOs" class="bar-list"></div>
+                </div>
               </div>
-            </form>
+            </div>
           </div>
+        </div>
 
-          <div style="display: flex; flex-direction: column; gap: 18px;">
-            <div class="card qr-card" style="margin-bottom: 0;">
-              <div style="font-size: 0.85rem; font-weight: 600;">QR Code</div>
-              <div id="qrContainer"></div>
-              <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%;">
-                Download PNG
-              </button>
+        <!-- TAB 2: EDIT & SETTINGS VIEW -->
+        <div id="tab-edit" class="detail-pane hidden">
+          <div class="edit-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Link Configuration</h2>
+                  <p class="page-sub" style="font-size: 0.78rem; margin-top: 2px;">Update destination, redirect behavior, or expiration.</p>
+                </div>
+              </div>
+
+              <form id="editForm">
+                <div class="form-grid">
+                  <div class="full">
+                    <label for="editUrl">Destination URL *</label>
+                    <input id="editUrl" type="url" required />
+                  </div>
+                  <div class="full">
+                    <label for="editTitle">Label / Title</label>
+                    <input id="editTitle" type="text" maxlength="120" placeholder="Optional label for easy searching" />
+                  </div>
+                </div>
+
+                <hr class="edit-section-divider" />
+
+                <div class="form-grid">
+                  <div>
+                    <label for="editRedirect">Redirect Type</label>
+                    <select id="editRedirect">
+                      <option value="302">302 Temporary (recommended)</option>
+                      <option value="301">301 Permanent (browser cached)</option>
+                    </select>
+                    <div class="field-hint">Use 302 if you may change the destination later.</div>
+                  </div>
+                  <div>
+                    <label for="editExpires">Expires At</label>
+                    <input id="editExpires" type="datetime-local" />
+                    <div class="preset-row" id="expiryPresets">
+                      <button type="button" class="btn btn-xs" data-add-hours="24">+24h</button>
+                      <button type="button" class="btn btn-xs" data-add-hours="168">+7d</button>
+                      <button type="button" class="btn btn-xs" data-add-hours="720">+30d</button>
+                    </div>
+                  </div>
+                  <div class="full">
+                    <label class="check-row">
+                      <input id="clearExpiry" type="checkbox" />
+                      Remove expiration (link never expires)
+                    </label>
+                  </div>
+                </div>
+
+                <hr class="edit-section-divider" />
+
+                <div class="btn-row" style="justify-content: flex-end;">
+                  <button id="editResetBtn" type="button" class="btn">Reset</button>
+                  <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+              </form>
             </div>
 
-            <div class="card danger-card" style="margin-bottom: 0;">
-              <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">Link Controls</div>
-              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
-                Pause redirects temporarily or permanently delete this slug.
-              </p>
-              <div class="btn-row" style="flex-direction: column; align-items: stretch;">
-                <button id="detToggleBtn" type="button" class="btn btn-sm">Pause Link</button>
-                <button id="detDeleteBtn" type="button" class="btn btn-danger btn-sm">Delete Link</button>
+            <div style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="card qr-card" style="margin-bottom: 0;">
+                <div style="font-size: 0.85rem; font-weight: 600;">QR Code</div>
+                <div id="qrContainer"></div>
+                <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%;">
+                  Download PNG
+                </button>
+              </div>
+
+              <div class="card danger-card" style="margin-bottom: 0;">
+                <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">Danger Zone</div>
+                <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
+                  Pause redirects temporarily or permanently delete this slug and its analytics.
+                </p>
+                <div class="btn-row" style="flex-direction: column; align-items: stretch;">
+                  <button id="detToggleBtn" type="button" class="btn btn-sm">Pause Link</button>
+                  <button id="detDeleteBtn" type="button" class="btn btn-danger btn-sm">Delete Link</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1367,6 +1557,7 @@
     let apiKey = sessionStorage.getItem('shortener_key') || localStorage.getItem('shortener_key') || '';
     let currentSection = 'add';
     let previousSection = 'add';
+    let currentDetailTab = 'analytics';
     let selectedLink = null;
     let lastCreatedLink = null;
     let pageState = { offset: 0, total: 0, query: '', links: [] };
@@ -1399,6 +1590,20 @@
       if (Number.isNaN(d.getTime())) return '';
       const pad = (n) => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return 'Never';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return 'Never';
+      return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
     async function copyText(text) {
@@ -1451,6 +1656,15 @@
       if (name === 'calendar') renderCalendar();
     }
 
+    function switchDetailTab(tab) {
+      currentDetailTab = tab;
+      document.querySelectorAll('#detailTabs .view-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      $('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
+      $('tab-edit').classList.toggle('hidden', tab !== 'edit');
+    }
+
     async function loadHealth() {
       try {
         const h = await apiFetch('/api/health');
@@ -1487,7 +1701,7 @@
               ${Number(link.clicks || 0)}
             </span>
             <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
-            <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Manage</button>
+            <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Details</button>
           </div>
         </div>
       `;
@@ -1538,7 +1752,7 @@
               <td style="text-align:right;">
                 <div class="btn-row" style="justify-content:flex-end;">
                   <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
-                  <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Manage</button>
+                  <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Details</button>
                 </div>
               </td>
             </tr>
@@ -1629,7 +1843,7 @@
       const values = daily.map((d) => d.clicks);
 
       const ctx = canvas.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 220);
+      const grad = ctx.createLinearGradient(0, 0, 0, 230);
       grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
       grad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
 
@@ -1678,31 +1892,44 @@
       });
     }
 
-    async function loadAnalytics(slug, days = analyticsDays) {
+    async function loadAnalytics(slug, days = analyticsDays, showFeedback = false) {
       analyticsDays = days;
       $('analyticsSubtitle').textContent = `Last ${days} days`;
       document.querySelectorAll('#analyticsRange .seg-btn').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.days) === days);
       });
 
-      $('kpiTotal').textContent = '…';
-      $('kpiHuman').textContent = '…';
-      $('kpiBots').textContent = '…';
+      const refreshBtn = $('refreshAnalyticsBtn');
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add('spinning');
+
       $('analyticsStatus').classList.add('hidden');
       $('analyticsContent').classList.remove('hidden');
 
       try {
-        const data = await apiFetch(`/api/links/${encodeURIComponent(slug)}/analytics?days=${days}`);
-        $('kpiTotal').textContent = data.totalInRange;
-        $('kpiHuman').textContent = data.humanClicks;
-        $('kpiBots').textContent = data.botClicks;
+        const [analytics, latestStats] = await Promise.all([
+          apiFetch(`/api/links/${encodeURIComponent(slug)}/analytics?days=${days}`),
+          apiFetch(`/api/stats/${encodeURIComponent(slug)}`).catch(() => null)
+        ]);
 
-        renderClicksChart(data.daily || []);
-        renderBreakdown('bdReferrers', data.referrers, data.totalInRange);
-        renderBreakdown('bdCountries', data.countries, data.totalInRange);
-        renderBreakdown('bdDevices', data.devices, data.totalInRange);
-        renderBreakdown('bdBrowsers', data.browsers, data.totalInRange);
-        renderBreakdown('bdOs', data.os, data.totalInRange);
+        if (latestStats && selectedLink && selectedLink.slug === slug) {
+          selectedLink = latestStats;
+          linkStore.set(slug, latestStats);
+          populateOverview(latestStats);
+        }
+
+        $('kpiTotal').textContent = analytics.totalInRange;
+        $('kpiHuman').textContent = analytics.humanClicks;
+        $('kpiBots').textContent = analytics.botClicks;
+
+        renderClicksChart(analytics.daily || []);
+        renderBreakdown('bdReferrers', analytics.referrers, analytics.totalInRange);
+        renderBreakdown('bdCountries', analytics.countries, analytics.totalInRange);
+        renderBreakdown('bdDevices', analytics.devices, analytics.totalInRange);
+        renderBreakdown('bdBrowsers', analytics.browsers, analytics.totalInRange);
+        renderBreakdown('bdOs', analytics.os, analytics.totalInRange);
+
+        if (showFeedback) showToast('Analytics refreshed');
       } catch (err) {
         $('kpiTotal').textContent = '—';
         $('kpiHuman').textContent = '—';
@@ -1710,29 +1937,55 @@
         $('analyticsContent').classList.add('hidden');
         $('analyticsStatus').textContent = `Unable to load analytics: ${err.message}`;
         $('analyticsStatus').classList.remove('hidden');
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.classList.remove('spinning');
       }
     }
 
-    // Section 4: Details & Edit
-    function openDetails(link) {
-      selectedLink = link;
-      linkStore.set(link.slug, link);
+    function populateOverview(link) {
       $('detHeading').textContent = `/${link.slug}`;
       $('detSub').textContent = link.shortUrl;
+      $('detSub').href = link.shortUrl;
       $('detOpenBtn').href = link.shortUrl;
+      $('detTargetLink').textContent = link.targetUrl;
+      $('detTargetLink').href = link.targetUrl;
+
+      const titleTag = $('detTitleTag');
+      if (link.title) {
+        titleTag.textContent = link.title;
+        titleTag.classList.remove('hidden');
+      } else {
+        titleTag.classList.add('hidden');
+      }
+
       $('detClicks').textContent = Number(link.clicks || 0);
-      $('detCreated').textContent = link.createdAt ? new Date(link.createdAt).toLocaleDateString() : '—';
+      $('detCreated').textContent = formatShortDate(link.createdAt);
+      $('detLastClicked').textContent = formatDateTime(link.lastClickedAt);
+      $('detExpiresLabel').textContent = link.expiresAt ? formatDateTime(link.expiresAt) : 'Never';
+      $('detCodePill').textContent = String(link.redirectCode || 302);
 
       const badge = $('detBadge');
       badge.className = 'badge ' + (link.isExpired ? 'expired' : link.isActive ? 'active' : 'paused');
       badge.textContent = link.isExpired ? 'Expired' : link.isActive ? 'Active' : 'Paused';
 
       $('detToggleBtn').textContent = link.isActive ? 'Pause Link' : 'Enable Link';
+    }
+
+    function populateEditForm(link) {
       $('editUrl').value = link.targetUrl;
       $('editTitle').value = link.title || '';
       $('editRedirect').value = String(link.redirectCode || 302);
       $('editExpires').value = toLocalInputValue(link.expiresAt);
       $('clearExpiry').checked = false;
+    }
+
+    // Section 4: Details & Edit
+    function openDetails(link, initialTab = 'analytics') {
+      selectedLink = link;
+      linkStore.set(link.slug, link);
+      populateOverview(link);
+      populateEditForm(link);
 
       const qrEl = $('qrContainer');
       qrEl.innerHTML = '';
@@ -1741,6 +1994,7 @@
       }
 
       switchSection('details');
+      switchDetailTab(initialTab);
       loadAnalytics(link.slug, analyticsDays);
     }
 
@@ -1772,10 +2026,41 @@
       btn.addEventListener('click', () => switchSection(btn.dataset.section));
     });
 
+    $('detailTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.view-tab[data-tab]');
+      if (!btn) return;
+      switchDetailTab(btn.dataset.tab);
+    });
+
     $('analyticsRange').addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn[data-days]');
       if (!btn || !selectedLink) return;
       loadAnalytics(selectedLink.slug, Number(btn.dataset.days));
+    });
+
+    $('refreshAnalyticsBtn').addEventListener('click', () => {
+      if (!selectedLink) return;
+      loadAnalytics(selectedLink.slug, analyticsDays, true);
+    });
+
+    $('expiryPresets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add-hours]');
+      if (!btn) return;
+      const hours = Number(btn.dataset.addHours);
+      const target = new Date(Date.now() + hours * 60 * 60 * 1000);
+      $('editExpires').value = toLocalInputValue(target.toISOString());
+      $('clearExpiry').checked = false;
+    });
+
+    $('clearExpiry').addEventListener('change', (e) => {
+      if (e.target.checked) $('editExpires').value = '';
+    });
+
+    $('editResetBtn').addEventListener('click', () => {
+      if (selectedLink) {
+        populateEditForm(selectedLink);
+        showToast('Form reset');
+      }
     });
 
     $('lockBtn').addEventListener('click', () => {
@@ -1830,7 +2115,7 @@
     });
 
     $('createdDetailsBtn').addEventListener('click', () => {
-      if (lastCreatedLink) openDetails(lastCreatedLink);
+      if (lastCreatedLink) openDetails(lastCreatedLink, 'analytics');
     });
 
     $('searchInput').addEventListener('input', (e) => {
@@ -1880,7 +2165,7 @@
       const detBtn = e.target.closest('[data-open-slug]');
       if (detBtn) {
         const link = linkStore.get(detBtn.getAttribute('data-open-slug'));
-        if (link) openDetails(link);
+        if (link) openDetails(link, 'analytics');
       }
     });
 
@@ -1894,7 +2179,9 @@
           method: 'PATCH',
           body: JSON.stringify({ isActive: !selectedLink.isActive })
         });
-        openDetails(updated);
+        selectedLink = updated;
+        linkStore.set(updated.slug, updated);
+        populateOverview(updated);
         showToast(updated.isActive ? 'Link enabled' : 'Link paused');
       } catch (err) {
         showToast(err.message);
@@ -1929,7 +2216,10 @@
           method: 'PATCH',
           body: JSON.stringify(body)
         });
-        openDetails(updated);
+        selectedLink = updated;
+        linkStore.set(updated.slug, updated);
+        populateOverview(updated);
+        populateEditForm(updated);
         showToast('Changes saved');
       } catch (err) {
         showToast(err.message);
