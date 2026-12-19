@@ -4,8 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>s.pcmb.qzz.io — Link Manager</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+    integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #fafafa;
@@ -19,6 +27,7 @@
 
       --primary: #18181b;
       --primary-hover: #27272a;
+      --primary-text: #ffffff;
       --accent: #4f46e5;
       --accent-soft: #eef2ff;
       --accent-border: #c7d2fe;
@@ -48,11 +57,37 @@
       --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-subtle: #1c1c21;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --muted: #71717a;
+
+      --primary: #fafafa;
+      --primary-hover: #e4e4e7;
+      --primary-text: #09090b;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-border: rgba(99, 102, 241, 0.35);
+
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --ok-border: rgba(34, 197, 94, 0.3);
+
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.3);
+
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.3);
     }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: var(--sans);
@@ -66,9 +101,7 @@
     .hidden { display: none !important; }
     .mono { font-family: var(--mono); }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .spinning svg { animation: spin 0.7s linear infinite; }
 
     /* ================= AUTH GATE ================= */
@@ -79,7 +112,7 @@
       justify-content: center;
       padding: 24px;
       background-color: var(--bg);
-      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
@@ -105,29 +138,19 @@
       height: 38px;
       border-radius: 10px;
       background: var(--primary);
-      color: #fff;
+      color: var(--primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
+    .brand-icon.sm { width: 30px; height: 30px; border-radius: 8px; }
 
-    .auth-brand h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .auth-brand p {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .auth-brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+    .auth-brand p { font-size: 0.82rem; color: var(--muted); }
 
     /* ================= APP SHELL ================= */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    .app-shell { display: flex; min-height: 100vh; }
 
     .sidebar {
       width: 260px;
@@ -137,7 +160,7 @@
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -156,14 +179,8 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       letter-spacing: -0.02em;
-    }
-
-    .brand-icon.sm {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
     }
 
     .status-pill {
@@ -179,16 +196,8 @@
       border: 1px solid var(--border);
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
-    .dot.online {
-      background: var(--ok-dot);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .dot.online { background: var(--ok-dot); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
 
     .nav-label {
       font-size: 0.7rem;
@@ -200,16 +209,12 @@
       margin-bottom: 6px;
     }
 
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
 
     .nav-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       width: 100%;
       padding: 9px 10px;
       border: 1px solid transparent;
@@ -222,12 +227,8 @@
       text-align: left;
       transition: all 0.14s ease;
     }
-
-    .nav-btn:hover {
-      background: var(--surface-subtle);
-      color: var(--text);
-    }
-
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+    .nav-btn:hover { background: var(--surface-subtle); color: var(--text); }
     .nav-btn.active {
       background: var(--surface-subtle);
       color: var(--text);
@@ -235,16 +236,20 @@
       border-color: var(--border);
       box-shadow: var(--shadow-xs);
     }
-
     .nav-btn svg { color: var(--muted); flex-shrink: 0; }
     .nav-btn.active svg { color: var(--accent); }
 
-    .sidebar-footer {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .kbd {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
     }
+
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 
     .health-card {
       background: var(--bg);
@@ -253,7 +258,6 @@
       padding: 12px;
       font-size: 0.78rem;
     }
-
     .health-title {
       font-weight: 600;
       color: var(--text);
@@ -262,64 +266,44 @@
       align-items: center;
       justify-content: space-between;
     }
-
-    .health-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
+    .health-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .health-metric {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 7px;
-      padding: 6px 7px;
+      padding: 6px 5px;
       text-align: center;
     }
-
-    .health-metric span {
-      display: block;
-      font-size: 0.66rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-
-    .health-metric strong {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text);
-    }
+    .health-metric span { display: block; font-size: 0.66rem; color: var(--muted); margin-bottom: 2px; }
+    .health-metric strong { font-family: var(--mono); font-size: 0.76rem; color: var(--text); }
 
     /* Main Workspace */
     .main-area {
       flex: 1;
       min-width: 0;
-      padding: 32px 36px;
-      max-width: 1120px;
+      padding: 30px 34px;
+      max-width: 1140px;
       margin: 0 auto;
       width: 100%;
     }
 
-    /* Mobile Header & Drawer Backdrop */
+    /* Mobile Header & Drawer */
     .mobile-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 30;
     }
-
     .drawer-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(9, 9, 11, 0.35);
+      background: rgba(9, 9, 11, 0.45);
       backdrop-filter: blur(2px);
       z-index: 35;
     }
@@ -332,31 +316,19 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
-
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
-    }
-
-    .page-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .page-title { font-size: 1.42rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+    .page-sub { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-xs);
       margin-bottom: 18px;
     }
-
     .card-header {
       display: flex;
       align-items: center;
@@ -365,54 +337,31 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
+    .card-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
 
     /* ================= FORMS & INPUTS ================= */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .full { grid-column: 1 / -1; }
 
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .field-hint { font-size: 0.74rem; color: var(--muted); margin-top: 5px; }
 
-    .field-hint {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 5px;
-    }
-
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-family: inherit;
       outline: none;
       transition: border-color 0.14s, box-shadow 0.14s;
     }
-
-    input::placeholder { color: #a1a1aa; }
-
-    input:focus, select:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    textarea { resize: vertical; min-height: 120px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.5; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.7; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .input-group {
       display: flex;
@@ -423,12 +372,7 @@
       background: var(--surface);
       transition: border-color 0.14s, box-shadow 0.14s;
     }
-
-    .input-group:focus-within {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
+    .input-group:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .input-prefix {
       display: flex;
       align-items: center;
@@ -441,30 +385,10 @@
       white-space: nowrap;
       user-select: none;
     }
+    .input-group input { border: none; border-radius: 0; box-shadow: none !important; font-family: var(--mono); font-size: 0.86rem; }
 
-    .input-group input {
-      border: none;
-      border-radius: 0;
-      box-shadow: none !important;
-      font-family: var(--mono);
-      font-size: 0.86rem;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      max-width: 360px;
-    }
-
-    .search-wrap svg {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-    }
-
+    .search-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .search-wrap input { padding-left: 34px; }
 
     .check-row {
@@ -477,7 +401,15 @@
       user-select: none;
       margin-top: 4px;
     }
-    .check-row input { width: auto; accent-color: var(--primary); }
+    .check-row input { width: auto; accent-color: var(--accent); }
+
+    .utm-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 8px;
+    }
 
     /* ================= BUTTONS ================= */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -493,55 +425,29 @@
       background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
       text-decoration: none;
       transition: all 0.14s ease;
       white-space: nowrap;
     }
-
-    .btn:hover:not(:disabled) {
-      background: var(--surface-subtle);
-      border-color: var(--border-strong);
-    }
-
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
 
-    .btn-accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-accent:hover:not(:disabled) {
-      background: #4338ca;
-      border-color: #4338ca;
-    }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { opacity: 0.92; }
 
-    .btn-danger {
-      color: var(--danger);
-      border-color: var(--danger-border);
-      background: var(--danger-bg);
-    }
-    .btn-danger:hover:not(:disabled) {
-      background: #fee2e2;
-      border-color: #fca5a5;
-    }
+    .btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .btn-danger:hover:not(:disabled) { opacity: 0.85; }
 
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
     .btn-xs { padding: 3px 8px; font-size: 0.74rem; border-radius: 6px; }
+    .btn-icon { padding: 5px; width: 28px; height: 28px; }
 
-    /* Segmented toggle */
     .seg-group {
       display: inline-flex;
       background: var(--surface-subtle);
@@ -563,19 +469,9 @@
       transition: all 0.12s;
     }
     .seg-btn:hover { color: var(--text); }
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow-xs);
-    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-xs); }
 
-    /* Details View Tabs */
-    .view-tabs {
-      display: flex;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
+    .view-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
     .view-tab {
       display: inline-flex;
       align-items: center;
@@ -590,15 +486,11 @@
       font-weight: 600;
       cursor: pointer;
       margin-bottom: -1px;
-      transition: color 0.14s, border-color 0.14s;
     }
     .view-tab:hover { color: var(--text); }
-    .view-tab.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
+    .view-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* ================= JUST CREATED BANNER ================= */
+    /* ================= BANNERS & TAGS ================= */
     .created-banner {
       display: flex;
       flex-wrap: wrap;
@@ -611,111 +503,21 @@
       border: 1px solid var(--accent-border);
       border-radius: var(--radius-sm);
     }
-
-    .created-url {
-      font-family: var(--mono);
-      font-weight: 600;
-      font-size: 0.92rem;
-      color: var(--accent);
-      text-decoration: none;
-    }
+    .created-url { font-family: var(--mono); font-weight: 600; font-size: 0.92rem; color: var(--accent); text-decoration: none; }
     .created-url:hover { text-decoration: underline; }
 
-    /* ================= LINK LIST & TABLE ================= */
-    .link-row {
-      display: flex;
+    .tag-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      margin-bottom: 8px;
-      transition: border-color 0.14s, box-shadow 0.14s;
-    }
-    .link-row:last-child { margin-bottom: 0; }
-    .link-row:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-xs);
-    }
-
-    .link-main { min-width: 0; flex: 1; }
-
-    .slug-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 2px;
-    }
-
-    .slug-text {
       font-family: var(--mono);
+      font-size: 0.72rem;
       font-weight: 600;
-      font-size: 0.88rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-    .slug-text .domain-dim { color: var(--muted); font-weight: 400; }
-
-    .link-title-tag {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background: var(--surface-subtle);
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       padding: 1px 7px;
       border-radius: 5px;
-      max-width: 220px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-
-    .url-trunc {
-      max-width: 440px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .clicks-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-    .badge::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
-    .badge.active { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
-    .badge.active::before { background: var(--ok-dot); }
-    .badge.paused { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
-    .badge.paused::before { background: var(--warn-dot); }
-    .badge.expired { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
-    .badge.expired::before { background: var(--danger-dot); }
 
     .code-pill {
       display: inline-flex;
@@ -730,16 +532,97 @@
       border: 1px solid var(--border);
     }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      text-align: left;
-      padding: 12px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
+    /* ================= LINK LIST & TABLE ================= */
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 8px;
+      transition: border-color 0.14s;
     }
-    th {
+    .link-row:last-child { margin-bottom: 0; }
+    .link-row:hover { border-color: var(--border-strong); }
+
+    .link-main { min-width: 0; flex: 1; }
+    .slug-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 2px; }
+    .slug-text { font-family: var(--mono); font-weight: 600; font-size: 0.88rem; color: var(--text); text-decoration: none; }
+    .slug-text .domain-dim { color: var(--muted); font-weight: 400; }
+
+    .link-title-tag {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 1px 7px;
+      border-radius: 5px;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .url-trunc {
+      max-width: 420px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .clicks-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
       font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+    .badge.active { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .badge.active::before { background: var(--ok-dot); }
+    .badge.paused { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .badge.paused::before { background: var(--warn-dot); }
+    .badge.expired { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .badge.expired::before { background: var(--danger-dot); }
+
+    .filter-bar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-controls select { width: auto; padding: 7px 10px; font-size: 0.82rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th {
+      font-size: 0.71rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -747,37 +630,13 @@
       background: var(--bg);
     }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover td { background: #fcfcfd; }
+    tbody tr:hover td { background: var(--bg); }
 
     /* ================= CALENDAR ================= */
-    .cal-split {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .cal-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-
-    .cal-head {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
-      padding-bottom: 6px;
-    }
-
+    .cal-split { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    .cal-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-head { text-align: center; font-size: 0.72rem; font-weight: 600; color: var(--muted); padding-bottom: 6px; }
     .cal-day {
       aspect-ratio: 1 / 1;
       border: 1px solid transparent;
@@ -790,266 +649,105 @@
       font-weight: 500;
       font-size: 0.84rem;
       cursor: pointer;
-      transition: all 0.12s;
     }
     .cal-day:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
-    .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .cal-day.selected { background: var(--primary); color: var(--primary-text); font-weight: 600; }
     .cal-day.today:not(.selected) { border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
 
-    /* ================= DETAILS OVERVIEW CARD ================= */
+    /* ================= OVERVIEW & ANALYTICS ================= */
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-family: var(--mono); font-size: 1.3rem; font-weight: 700; color: var(--text); }
+
+    .chart-box { position: relative; height: 230px; width: 100%; margin-bottom: 20px; }
+
+    .breakdown-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .breakdown-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .breakdown-title { font-size: 0.73rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; }
+    .bar-list { display: flex; flex-direction: column; gap: 9px; }
+    .bar-item { display: flex; flex-direction: column; gap: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .bar-name { color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-count { font-family: var(--mono); font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; }
+    .bar-track { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* ================= DETAILS OVERVIEW & EDIT ================= */
     .det-overview {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px 22px;
-      box-shadow: var(--shadow-xs);
       margin-bottom: 18px;
     }
-
-    .det-top-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .det-short-url {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-decoration: none;
-    }
+    .det-top-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .det-short-url { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; color: var(--accent); text-decoration: none; }
     .det-short-url:hover { text-decoration: underline; }
-
-    .det-target-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      max-width: 640px;
-    }
-    .det-target-row a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .det-target-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.84rem; color: var(--muted); max-width: 660px; }
+    .det-target-row a { color: var(--text-secondary); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .det-target-row a:hover { text-decoration: underline; color: var(--text); }
+    .det-meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 14px; }
+    .det-meta-item span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .det-meta-item strong { font-size: 0.86rem; font-weight: 600; color: var(--text); }
 
-    .det-meta-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      padding-top: 14px;
-    }
+    .edit-layout { display: grid; grid-template-columns: 1fr 280px; gap: 18px; align-items: start; }
+    .edit-section-divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
-    .det-meta-item span {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .det-meta-item strong {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .qr-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+    .qr-canvas-wrap { background: #fff; padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); display: inline-flex; }
+    .danger-card { border-color: var(--danger-border); background: var(--danger-bg); }
 
-    /* ================= ANALYTICS ================= */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-    }
-    .kpi-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .kpi-val {
-      font-family: var(--mono);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text);
-    }
+    .empty-state { text-align: center; padding: 30px 16px; color: var(--muted); font-size: 0.86rem; }
 
-    .chart-box {
-      position: relative;
-      height: 230px;
+    /* ================= MODAL & TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.55);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 90;
+    }
+    .modal-card {
       width: 100%;
-      margin-bottom: 20px;
-    }
-
-    /* Balanced 2 + 3 breakdown layout (no orphan 5th card) */
-    .breakdown-row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .breakdown-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .breakdown-panel {
-      background: var(--bg);
+      max-width: 340px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
-    }
-
-    .breakdown-title {
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .bar-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .bar-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .bar-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-    }
-
-    .bar-name {
-      color: var(--text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bar-count {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .bar-track {
-      height: 5px;
-      background: var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    /* ================= EDIT VIEW LAYOUT ================= */
-    .edit-layout {
-      display: grid;
-      grid-template-columns: 1fr 280px;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .edit-section-divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 18px 0;
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .qr-card {
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      text-align: center;
       gap: 14px;
     }
 
-    #qrContainer {
-      background: #fff;
-      padding: 14px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-xs);
-      display: inline-flex;
-    }
-
-    .danger-card {
-      border-color: var(--danger-border);
-      background: #fffafa;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 16px;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    /* ================= TOAST ================= */
     .toast {
       position: fixed;
       bottom: 22px;
       right: 22px;
       background: var(--primary);
-      color: #fff;
+      color: var(--primary-text);
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 0.85rem;
       font-weight: 500;
       z-index: 100;
       box-shadow: var(--shadow-md);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      animation: toastIn 0.18s ease-out;
-    }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     /* ================= RESPONSIVE ================= */
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .cal-split, .edit-layout { grid-template-columns: 1fr; }
-      .breakdown-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .breakdown-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .main-area { padding: 24px 20px; }
     }
 
@@ -1057,7 +755,7 @@
       .mobile-bar { display: flex; }
       .app-shell { display: block; }
       .main-area { padding: 18px 16px; }
-      .form-grid, .kpi-grid, .breakdown-row-2, .breakdown-row-3 { grid-template-columns: 1fr; }
+      .form-grid, .form-grid-3, .breakdown-grid-3 { grid-template-columns: 1fr; }
       .det-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sidebar {
         position: fixed;
@@ -1065,11 +763,12 @@
         left: -280px;
         height: 100vh;
         transition: left 0.22s ease;
-        box-shadow: 12px 0 32px rgba(9, 9, 11, 0.14);
+        box-shadow: 12px 0 32px rgba(9, 9, 11, 0.2);
       }
       .sidebar.open { left: 0; }
       .link-row { flex-direction: column; align-items: flex-start; }
       .url-trunc { max-width: 100%; }
+      .kbd { display: none; }
     }
   </style>
 </head>
@@ -1086,7 +785,7 @@
         </div>
         <div>
           <h1 class="mono">s.pcmb.qzz.io</h1>
-          <p>Admin Link Console</p>
+          <p>Admin Link Console v3</p>
         </div>
       </div>
 
@@ -1135,22 +834,39 @@
           </div>
           <span class="mono">s.pcmb.qzz.io</span>
         </div>
+        <button id="themeToggleBtn" type="button" class="btn btn-icon" title="Toggle theme">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
       </div>
 
       <div>
         <div class="nav-label">Workspace</div>
         <nav class="nav-list">
-          <button class="nav-btn active" data-section="add">
-            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            Shorten Link
+          <button class="nav-btn active" data-section="overview">
+            <span class="nav-btn-left">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              Overview
+            </span>
+          </button>
+          <button class="nav-btn" data-section="add">
+            <span class="nav-btn-left">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Shorten Link
+            </span>
+            <span class="kbd">N</span>
           </button>
           <button class="nav-btn" data-section="all">
-            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-            All Links
+            <span class="nav-btn-left">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+              All Links
+            </span>
+            <span class="kbd">/</span>
           </button>
           <button class="nav-btn" data-section="calendar">
-            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Calendar
+            <span class="nav-btn-left">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Calendar
+            </span>
           </button>
         </nav>
       </div>
@@ -1177,20 +893,105 @@
     <!-- Main Content -->
     <main class="main-area">
 
-      <!-- SECTION 1: SHORTEN LINK + RECENT 3 -->
-      <section id="sec-add" class="view-section">
+      <!-- ================= SECTION 0: OVERVIEW ================= -->
+      <section id="sec-overview" class="view-section">
         <div class="page-header">
           <div>
-            <h1 class="page-title">Shorten a link</h1>
-            <p class="page-sub">Create a custom short URL and copy it instantly.</p>
+            <h1 class="page-title">Overview</h1>
+            <p class="page-sub">Global link performance and top destinations.</p>
+          </div>
+          <div class="btn-row">
+            <button id="refreshOverviewBtn" type="button" class="btn btn-sm">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              Refresh
+            </button>
+            <div class="seg-group" id="overviewRange">
+              <button type="button" class="seg-btn active" data-days="7">7d</button>
+              <button type="button" class="seg-btn" data-days="30">30d</button>
+              <button type="button" class="seg-btn" data-days="90">90d</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchSection('add')">+ New Link</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid-4">
+          <div class="kpi-box">
+            <div class="kpi-label">Total Links</div>
+            <div id="ovTotalLinks" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">All-Time Clicks</div>
+            <div id="ovTotalClicks" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Clicks in Range</div>
+            <div id="ovRangeClicks" class="kpi-val">—</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Unique Visitors</div>
+            <div id="ovUnique" class="kpi-val">—</div>
           </div>
         </div>
 
         <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Global Click Trend</h2>
+            <span id="ovSubtitle" class="mono" style="font-size: 0.76rem; color: var(--muted);">Last 7 days</span>
+          </div>
+          <div class="chart-box" style="margin-bottom: 0;">
+            <canvas id="overviewChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Top 5 Links</h2>
+            <button type="button" class="btn btn-sm" onclick="switchSection('all')">View all &rarr;</button>
+          </div>
+          <div id="ovTopLinks">
+            <div class="empty-state">Loading top links...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 1: SHORTEN LINK (SINGLE + BULK) ================= -->
+      <section id="sec-add" class="view-section hidden">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Shorten a link</h1>
+            <p class="page-sub">Create a single protected link or bulk-shorten up to 25 URLs.</p>
+          </div>
+          <div class="seg-group" id="createModeToggle">
+            <button type="button" class="seg-btn active" data-mode="single">Single</button>
+            <button type="button" class="seg-btn" data-mode="bulk">Bulk (25)</button>
+          </div>
+        </div>
+
+        <!-- Single Mode -->
+        <div id="singleCreateCard" class="card">
           <form id="createForm" class="form-grid">
             <div class="full">
               <label for="newUrl">Destination URL *</label>
               <input id="newUrl" type="url" placeholder="https://example.com/very/long/url" required />
+              <div style="margin-top: 6px;">
+                <button id="utmToggleBtn" type="button" class="btn btn-xs">+ Add UTM parameters</button>
+              </div>
+              <div id="utmPanel" class="utm-panel hidden">
+                <div class="form-grid-3">
+                  <div>
+                    <label for="utmSource">utm_source</label>
+                    <input id="utmSource" type="text" placeholder="e.g. youtube" />
+                  </div>
+                  <div>
+                    <label for="utmMedium">utm_medium</label>
+                    <input id="utmMedium" type="text" placeholder="e.g. description" />
+                  </div>
+                  <div>
+                    <label for="utmCampaign">utm_campaign</label>
+                    <input id="utmCampaign" type="text" placeholder="e.g. jee_notes" />
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div>
@@ -1207,14 +1008,29 @@
             </div>
 
             <div>
+              <label for="newTag">Tag / Category (optional)</label>
+              <input id="newTag" type="text" placeholder="e.g. notes, social, tools" pattern="[A-Za-z0-9_-]{1,32}" />
+            </div>
+
+            <div>
               <label for="newRedirect">Redirect Type</label>
               <select id="newRedirect">
-                <option value="302" selected>302 Temporary (editable & tracked)</option>
+                <option value="302" selected>302 Temporary (editable &amp; tracked)</option>
                 <option value="301">301 Permanent (browser cached)</option>
               </select>
             </div>
 
             <div>
+              <label for="newMaxClicks">Max Click Limit (optional)</label>
+              <input id="newMaxClicks" type="number" min="1" placeholder="Unlimited" />
+            </div>
+
+            <div>
+              <label for="newPassword">Password Protection (optional)</label>
+              <input id="newPassword" type="password" placeholder="Leave blank for public" maxlength="64" autocomplete="new-password" />
+            </div>
+
+            <div class="full">
               <label for="newExpires">Expiration (optional)</label>
               <input id="newExpires" type="datetime-local" />
             </div>
@@ -1227,7 +1043,6 @@
             </div>
           </form>
 
-          <!-- Instant Result Banner -->
           <div id="createdBanner" class="created-banner hidden">
             <div>
               <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 2px;">Ready to share (copied to clipboard)</div>
@@ -1235,9 +1050,35 @@
             </div>
             <div class="btn-row">
               <button id="createdCopyBtn" type="button" class="btn btn-sm btn-accent">Copy</button>
+              <button id="createdQrBtn" type="button" class="btn btn-sm">QR</button>
               <button id="createdDetailsBtn" type="button" class="btn btn-sm">View Details</button>
             </div>
           </div>
+        </div>
+
+        <!-- Bulk Mode -->
+        <div id="bulkCreateCard" class="card hidden">
+          <form id="bulkForm" class="form-grid">
+            <div class="full">
+              <label for="bulkUrls">Destination URLs (one per line, max 25) *</label>
+              <textarea id="bulkUrls" placeholder="https://example.com/link-1&#10;https://example.com/link-2" required></textarea>
+            </div>
+            <div>
+              <label for="bulkTag">Tag for all links (optional)</label>
+              <input id="bulkTag" type="text" placeholder="e.g. batch-dec" pattern="[A-Za-z0-9_-]{1,32}" />
+            </div>
+            <div>
+              <label for="bulkRedirect">Redirect Type</label>
+              <select id="bulkRedirect">
+                <option value="302" selected>302 Temporary</option>
+                <option value="301">301 Permanent</option>
+              </select>
+            </div>
+            <div class="full btn-row" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-primary">Shorten All URLs</button>
+            </div>
+          </form>
+          <div id="bulkResults" class="hidden" style="margin-top: 16px;"></div>
         </div>
 
         <div class="card">
@@ -1251,26 +1092,40 @@
         </div>
       </section>
 
-      <!-- SECTION 2: ALL LINKS -->
+      <!-- ================= SECTION 2: ALL LINKS ================= -->
       <section id="sec-all" class="view-section hidden">
         <div class="page-header">
           <div>
             <h1 class="page-title">All Links</h1>
-            <p class="page-sub">Search, inspect, and manage your short links (20 per page).</p>
+            <p class="page-sub">Search, filter, sort, and export your short links.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="switchSection('add')">+ New Link</button>
+          <div class="btn-row">
+            <button id="exportLinksCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchSection('add')">+ New Link</button>
+          </div>
         </div>
 
         <div class="card" style="padding: 0; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <div class="filter-bar">
             <div class="search-wrap">
               <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
-              <input id="searchInput" type="search" placeholder="Search by slug, URL, or title..." />
+              <input id="searchInput" type="search" placeholder="Search slug, URL, title, or tag..." />
             </div>
-            <div class="btn-row">
-              <span id="pageInfo" class="mono" style="font-size: 0.78rem; color: var(--muted);"></span>
-              <button id="prevPage" type="button" class="btn btn-sm">Prev</button>
-              <button id="nextPage" type="button" class="btn btn-sm">Next</button>
+            <div class="filter-controls">
+              <select id="filterStatus" title="Filter by status">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="paused">Paused</option>
+                <option value="expired">Expired</option>
+              </select>
+              <select id="filterTag" title="Filter by tag">
+                <option value="">All Tags</option>
+              </select>
+              <select id="sortSelect" title="Sort links">
+                <option value="newest">Newest</option>
+                <option value="most_clicked">Most Clicked</option>
+                <option value="last_clicked">Last Clicked</option>
+              </select>
             </div>
           </div>
 
@@ -1288,10 +1143,18 @@
               <tbody id="allLinksBody"></tbody>
             </table>
           </div>
+
+          <div class="filter-bar" style="border-bottom: none; border-top: 1px solid var(--border);">
+            <span id="pageInfo" class="mono" style="font-size: 0.78rem; color: var(--muted);"></span>
+            <div class="btn-row">
+              <button id="prevPage" type="button" class="btn btn-sm">Prev</button>
+              <button id="nextPage" type="button" class="btn btn-sm">Next</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- SECTION 3: CALENDAR -->
+      <!-- ================= SECTION 3: CALENDAR ================= -->
       <section id="sec-calendar" class="view-section hidden">
         <div class="page-header">
           <div>
@@ -1326,7 +1189,7 @@
         </div>
       </section>
 
-      <!-- SECTION 4: LINK DETAILS (SEPARATE ANALYTICS & EDIT TABS) -->
+      <!-- ================= SECTION 4: LINK DETAILS (ANALYTICS + EDIT TABS) ================= -->
       <section id="sec-details" class="view-section hidden">
         <div class="page-header" style="margin-bottom: 16px;">
           <div class="btn-row">
@@ -1334,6 +1197,7 @@
             <h1 id="detHeading" class="page-title mono" style="font-size: 1.25rem;">/slug</h1>
             <span id="detBadge" class="badge active">Active</span>
             <span id="detCodePill" class="code-pill">302</span>
+            <span id="detLockPill" class="code-pill hidden">Protected</span>
           </div>
           <div class="btn-row">
             <button id="detCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
@@ -1341,12 +1205,12 @@
           </div>
         </div>
 
-        <!-- Improved Link Overview Card -->
         <div class="det-overview">
           <div class="det-top-row">
             <div style="min-width: 0; flex: 1;">
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <a id="detSub" href="#" target="_blank" rel="noopener" class="det-short-url"></a>
+                <span id="detTagPill" class="tag-pill hidden"></span>
                 <span id="detTitleTag" class="link-title-tag hidden"></span>
               </div>
               <div class="det-target-row">
@@ -1376,7 +1240,6 @@
           </div>
         </div>
 
-        <!-- View Switcher Tabs -->
         <div class="view-tabs" id="detailTabs">
           <button type="button" class="view-tab active" data-tab="analytics">
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -1388,7 +1251,7 @@
           </button>
         </div>
 
-        <!-- TAB 1: ANALYTICS VIEW -->
+        <!-- TAB 1: ANALYTICS -->
         <div id="tab-analytics" class="detail-pane">
           <div class="card">
             <div class="card-header">
@@ -1397,22 +1260,28 @@
                 <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
               </div>
               <div class="btn-row">
-                <button id="refreshAnalyticsBtn" type="button" class="btn btn-sm" title="Refresh analytics">
+                <button id="exportAnalyticsCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
+                <button id="refreshAnalyticsBtn" type="button" class="btn btn-sm" title="Refresh (R)">
                   <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   Refresh
                 </button>
                 <div class="seg-group" id="analyticsRange">
-                  <button type="button" class="seg-btn active" data-days="7">7d</button>
-                  <button type="button" class="seg-btn" data-days="30">30d</button>
-                  <button type="button" class="seg-btn" data-days="90">90d</button>
+                  <button type="button" class="seg-btn" data-hours="24">24h</button>
+                  <button type="button" class="seg-btn active" data-hours="168">7d</button>
+                  <button type="button" class="seg-btn" data-hours="720">30d</button>
+                  <button type="button" class="seg-btn" data-hours="2160">90d</button>
                 </div>
               </div>
             </div>
 
-            <div class="kpi-grid">
+            <div class="kpi-grid-4">
               <div class="kpi-box">
                 <div class="kpi-label">Clicks in Range</div>
                 <div id="kpiTotal" class="kpi-val">—</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Unique Visitors</div>
+                <div id="kpiUnique" class="kpi-val">—</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-label">Human Clicks</div>
@@ -1431,8 +1300,8 @@
                 <canvas id="clicksChart"></canvas>
               </div>
 
-              <!-- Balanced 2-col + 3-col grid -->
-              <div class="breakdown-row-2">
+              <!-- Balanced 3x2 grid (6 cards) -->
+              <div class="breakdown-grid-3">
                 <div class="breakdown-panel">
                   <div class="breakdown-title">Referrers</div>
                   <div id="bdReferrers" class="bar-list"></div>
@@ -1441,9 +1310,13 @@
                   <div class="breakdown-title">Countries</div>
                   <div id="bdCountries" class="bar-list"></div>
                 </div>
+                <div class="breakdown-panel">
+                  <div class="breakdown-title">Cities</div>
+                  <div id="bdCities" class="bar-list"></div>
+                </div>
               </div>
 
-              <div class="breakdown-row-3">
+              <div class="breakdown-grid-3" style="margin-bottom: 0;">
                 <div class="breakdown-panel">
                   <div class="breakdown-title">Devices</div>
                   <div id="bdDevices" class="bar-list"></div>
@@ -1459,16 +1332,38 @@
               </div>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Activity (Last 10 Clicks)</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Location</th>
+                    <th>Referrer</th>
+                    <th>Device / Browser</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody id="recentClicksBody">
+                  <tr><td colspan="5" class="empty-state">No recent clicks in this range.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <!-- TAB 2: EDIT & SETTINGS VIEW -->
+        <!-- TAB 2: EDIT & SETTINGS -->
         <div id="tab-edit" class="detail-pane hidden">
           <div class="edit-layout">
             <div class="card">
               <div class="card-header">
                 <div>
                   <h2 class="card-title">Link Configuration</h2>
-                  <p class="page-sub" style="font-size: 0.78rem; margin-top: 2px;">Update destination, redirect behavior, or expiration.</p>
+                  <p class="page-sub" style="font-size: 0.78rem; margin-top: 2px;">Update destination, tag, click limit, password, or expiration.</p>
                 </div>
               </div>
 
@@ -1478,9 +1373,13 @@
                     <label for="editUrl">Destination URL *</label>
                     <input id="editUrl" type="url" required />
                   </div>
-                  <div class="full">
+                  <div>
                     <label for="editTitle">Label / Title</label>
-                    <input id="editTitle" type="text" maxlength="120" placeholder="Optional label for easy searching" />
+                    <input id="editTitle" type="text" maxlength="120" placeholder="Optional title" />
+                  </div>
+                  <div>
+                    <label for="editTag">Tag / Category</label>
+                    <input id="editTag" type="text" pattern="[A-Za-z0-9_-]{1,32}" placeholder="e.g. notes" />
                   </div>
                 </div>
 
@@ -1493,7 +1392,18 @@
                       <option value="302">302 Temporary (recommended)</option>
                       <option value="301">301 Permanent (browser cached)</option>
                     </select>
-                    <div class="field-hint">Use 302 if you may change the destination later.</div>
+                  </div>
+                  <div>
+                    <label for="editMaxClicks">Max Click Limit</label>
+                    <input id="editMaxClicks" type="number" min="1" placeholder="Leave blank for unlimited" />
+                  </div>
+                  <div>
+                    <label for="editPassword">New Password</label>
+                    <input id="editPassword" type="password" maxlength="64" placeholder="Leave blank to keep current" autocomplete="new-password" />
+                    <label class="check-row" style="margin-top: 6px;">
+                      <input id="clearPassword" type="checkbox" />
+                      Remove password protection
+                    </label>
                   </div>
                   <div>
                     <label for="editExpires">Expires At</label>
@@ -1503,11 +1413,9 @@
                       <button type="button" class="btn btn-xs" data-add-hours="168">+7d</button>
                       <button type="button" class="btn btn-xs" data-add-hours="720">+30d</button>
                     </div>
-                  </div>
-                  <div class="full">
-                    <label class="check-row">
+                    <label class="check-row" style="margin-top: 6px;">
                       <input id="clearExpiry" type="checkbox" />
-                      Remove expiration (link never expires)
+                      Remove expiration
                     </label>
                   </div>
                 </div>
@@ -1524,7 +1432,7 @@
             <div style="display: flex; flex-direction: column; gap: 18px;">
               <div class="card qr-card" style="margin-bottom: 0;">
                 <div style="font-size: 0.85rem; font-weight: 600;">QR Code</div>
-                <div id="qrContainer"></div>
+                <div id="qrContainer" class="qr-canvas-wrap"></div>
                 <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%;">
                   Download PNG
                 </button>
@@ -1548,6 +1456,18 @@
     </main>
   </div>
 
+  <!-- Quick QR Modal -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="qrModalTitle" class="mono" style="font-weight: 700; font-size: 0.95rem;"></div>
+      <div id="qrModalCanvas" class="qr-canvas-wrap"></div>
+      <div class="btn-row" style="width: 100%;">
+        <button id="qrModalDownload" type="button" class="btn btn-primary btn-sm" style="flex: 1;">Download PNG</button>
+        <button id="qrModalClose" type="button" class="btn btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1555,19 +1475,29 @@
     const PAGE_SIZE = 20;
 
     let apiKey = sessionStorage.getItem('shortener_key') || localStorage.getItem('shortener_key') || '';
-    let currentSection = 'add';
-    let previousSection = 'add';
-    let currentDetailTab = 'analytics';
+    let currentSection = 'overview';
+    let previousSection = 'overview';
     let selectedLink = null;
     let lastCreatedLink = null;
-    let pageState = { offset: 0, total: 0, query: '', links: [] };
+    let lastAnalyticsData = null;
+    let qrModalSlug = '';
+    let overviewDays = 7;
+    let analyticsHours = 168;
+    let overviewChart = null;
+    let analyticsChart = null;
     let calDate = new Date();
     let searchTimer = null;
-    let analyticsDays = 7;
-    let analyticsChart = null;
+    let pageState = { offset: 0, total: 0, query: '', status: '', tag: '', sort: 'newest', links: [] };
     const linkStore = new Map();
 
     const $ = (id) => document.getElementById(id);
+
+    // Theme Initialization
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('shortener_theme', theme);
+    }
+    applyTheme(localStorage.getItem('shortener_theme') || 'light');
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1595,15 +1525,13 @@
     function formatShortDate(iso) {
       if (!iso) return '—';
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return '—';
-      return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }
 
     function formatDateTime(iso) {
       if (!iso) return 'Never';
       const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return 'Never';
-      return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      return Number.isNaN(d.getTime()) ? 'Never' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
     async function copyText(text) {
@@ -1613,6 +1541,18 @@
       } catch {
         showToast('Clipboard copy failed');
       }
+    }
+
+    function downloadCsv(filename, rows) {
+      const csv = rows
+        .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function storeLinks(links) {
@@ -1638,6 +1578,21 @@
       $('drawerBackdrop').classList.remove('open');
     }
 
+    function openQrModal(slug, shortUrl) {
+      qrModalSlug = slug;
+      $('qrModalTitle').textContent = `/${slug}`;
+      const el = $('qrModalCanvas');
+      el.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(el, { text: shortUrl, width: 190, height: 190, colorDark: '#09090b', colorLight: '#ffffff' });
+      }
+      $('qrModal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      $('qrModal').classList.add('hidden');
+    }
+
     function switchSection(name) {
       if (name !== 'details') previousSection = currentSection === 'details' ? previousSection : currentSection;
       currentSection = name;
@@ -1651,13 +1606,13 @@
 
       closeDrawer();
 
+      if (name === 'overview') loadOverview(overviewDays);
       if (name === 'add') loadRecent3();
       if (name === 'all') loadAllLinks();
       if (name === 'calendar') renderCalendar();
     }
 
     function switchDetailTab(tab) {
-      currentDetailTab = tab;
       document.querySelectorAll('#detailTabs .view-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tab);
       });
@@ -1683,6 +1638,61 @@
       }
     }
 
+    function populateTagDropdown(tags) {
+      const sel = $('filterTag');
+      const current = sel.value;
+      sel.innerHTML = '<option value="">All Tags</option>' +
+        (tags || []).map((t) => `<option value="${escapeHtml(t)}">#${escapeHtml(t)}</option>`).join('');
+      if (current) sel.value = current;
+    }
+
+    function renderLineChart(canvasId, existingChart, labels, values) {
+      const canvas = $(canvasId);
+      if (!canvas || !window.Chart) return null;
+      if (existingChart) existingChart.destroy();
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const gridColor = isDark ? '#27272a' : '#f4f4f5';
+      const tickColor = '#71717a';
+
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 230);
+      grad.addColorStop(0, 'rgba(79, 70, 229, 0.24)');
+      grad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Clicks',
+            data: values,
+            borderColor: '#4f46e5',
+            backgroundColor: grad,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3,
+            pointRadius: labels.length > 32 ? 0 : 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: '#4f46e5'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: '#18181b', padding: 10, cornerRadius: 8, displayColors: false }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 8, font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, precision: 0, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
     function renderLinkCard(link) {
       return `
         <div class="link-row">
@@ -1691,15 +1701,15 @@
               <a href="${escapeHtml(link.shortUrl)}" target="_blank" rel="noopener" class="slug-text">
                 <span class="domain-dim">s.pcmb.qzz.io/</span>${escapeHtml(link.slug)}
               </a>
+              ${link.tag ? `<span class="tag-pill">#${escapeHtml(link.tag)}</span>` : ''}
+              ${link.hasPassword ? `<span class="code-pill" title="Password protected">Locked</span>` : ''}
               ${link.title ? `<span class="link-title-tag">${escapeHtml(link.title)}</span>` : ''}
             </div>
             <div class="url-trunc">${escapeHtml(link.targetUrl)}</div>
           </div>
           <div class="btn-row">
-            <span class="clicks-pill" title="Total clicks">
-              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
-              ${Number(link.clicks || 0)}
-            </span>
+            <span class="clicks-pill" title="Total clicks">${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''}</span>
+            <button type="button" class="btn btn-sm" data-qr-slug="${escapeHtml(link.slug)}" data-qr-url="${escapeHtml(link.shortUrl)}">QR</button>
             <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
             <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Details</button>
           </div>
@@ -1707,22 +1717,67 @@
       `;
     }
 
-    // Section 1: Recent 3 Links
+    // ================= SECTION 0: OVERVIEW =================
+    async function loadOverview(days = overviewDays, showFeedback = false) {
+      overviewDays = days;
+      $('ovSubtitle').textContent = `Last ${days} days`;
+      document.querySelectorAll('#overviewRange .seg-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.days) === days);
+      });
+
+      const btn = $('refreshOverviewBtn');
+      btn.disabled = true;
+      btn.classList.add('spinning');
+
+      try {
+        const data = await apiFetch(`/api/analytics/overview?days=${days}`);
+        $('ovTotalLinks').textContent = data.totalLinks ?? 0;
+        $('ovTotalClicks').textContent = data.totalClicks ?? 0;
+        $('ovRangeClicks').textContent = data.clicksInRange ?? 0;
+        $('ovUnique').textContent = data.uniqueInRange ?? 0;
+
+        populateTagDropdown(data.tags || []);
+
+        const daily = data.daily || [];
+        const labels = daily.map((d) => new Date(`${d.date}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+        overviewChart = renderLineChart('overviewChart', overviewChart, labels, daily.map((d) => d.clicks));
+
+        const top = data.topLinks || [];
+        storeLinks(top);
+        $('ovTopLinks').innerHTML = top.length
+          ? top.map(renderLinkCard).join('')
+          : '<div class="empty-state">No links yet. Create your first short link!</div>';
+
+        if (showFeedback) showToast('Overview refreshed');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('spinning');
+      }
+    }
+
+    // ================= SECTION 1: RECENT 3 =================
     async function loadRecent3() {
       const data = await apiFetch('/api/links?limit=3&offset=0');
       storeLinks(data.links);
       const container = $('recentList');
-      if (!data.links.length) {
-        container.innerHTML = '<div class="empty-state">No links created yet. Shorten your first URL above.</div>';
-        return;
-      }
-      container.innerHTML = data.links.map(renderLinkCard).join('');
+      container.innerHTML = data.links.length
+        ? data.links.map(renderLinkCard).join('')
+        : '<div class="empty-state">No links created yet.</div>';
     }
 
-    // Section 2: All Links (20 per page)
+    // ================= SECTION 2: ALL LINKS =================
     async function loadAllLinks() {
-      const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(pageState.offset) });
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(pageState.offset),
+        sort: pageState.sort
+      });
       if (pageState.query) params.set('q', pageState.query);
+      if (pageState.status) params.set('status', pageState.status);
+      if (pageState.tag) params.set('tag', pageState.tag);
+
       const data = await apiFetch(`/api/links?${params.toString()}`);
       storeLinks(data.links);
       pageState.total = data.total;
@@ -1730,29 +1785,35 @@
 
       const tbody = $('allLinksBody');
       if (!data.links.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No links match your search.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No links match your filters.</td></tr>';
       } else {
         tbody.innerHTML = data.links.map((link) => {
           const badge = link.isExpired
             ? '<span class="badge expired">Expired</span>'
-            : link.isActive
-              ? '<span class="badge active">Active</span>'
-              : '<span class="badge paused">Paused</span>';
+            : link.isMaxed
+              ? '<span class="badge expired">Maxed</span>'
+              : link.isActive
+                ? '<span class="badge active">Active</span>'
+                : '<span class="badge paused">Paused</span>';
           return `
             <tr>
               <td>
                 <div class="slug-line">
                   <a href="${escapeHtml(link.shortUrl)}" target="_blank" rel="noopener" class="slug-text">/${escapeHtml(link.slug)}</a>
+                  ${link.tag ? `<span class="tag-pill">#${escapeHtml(link.tag)}</span>` : ''}
+                  ${link.hasPassword ? `<span class="code-pill">Locked</span>` : ''}
                 </div>
-                ${link.title ? `<div style="font-size:0.76rem;color:var(--muted);">${escapeHtml(link.title)}</div>` : ''}
+                ${link.title ? `<div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(link.title)}</div>` : ''}
               </td>
-              <td><div class="url-trunc" style="max-width:300px;">${escapeHtml(link.targetUrl)}</div></td>
+              <td><div class="url-trunc" style="max-width:280px;">${escapeHtml(link.targetUrl)}</div></td>
               <td>${badge}</td>
-              <td><span class="clicks-pill">${Number(link.clicks || 0)}</span></td>
+              <td><span class="clicks-pill">${Number(link.clicks || 0)}${link.maxClicks ? `/${link.maxClicks}` : ''}</span></td>
               <td style="text-align:right;">
                 <div class="btn-row" style="justify-content:flex-end;">
-                  <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
-                  <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Details</button>
+                  <button type="button" class="btn btn-xs" data-toggle-slug="${escapeHtml(link.slug)}" data-active="${link.isActive}">${link.isActive ? 'Pause' : 'Enable'}</button>
+                  <button type="button" class="btn btn-xs" data-qr-slug="${escapeHtml(link.slug)}" data-qr-url="${escapeHtml(link.shortUrl)}">QR</button>
+                  <button type="button" class="btn btn-xs" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
+                  <button type="button" class="btn btn-xs" data-open-slug="${escapeHtml(link.slug)}">Details</button>
                 </div>
               </td>
             </tr>
@@ -1767,7 +1828,7 @@
       $('nextPage').disabled = pageState.offset + PAGE_SIZE >= data.total;
     }
 
-    // Section 3: Calendar
+    // ================= SECTION 3: CALENDAR =================
     function renderCalendar() {
       const year = calDate.getFullYear();
       const month = calDate.getMonth();
@@ -1789,21 +1850,17 @@
     async function loadLinksForDate(year, month, day) {
       const start = new Date(year, month, day, 0, 0, 0, 0).toISOString();
       const end = new Date(year, month, day, 23, 59, 59, 999).toISOString();
-      $('calSelectedLabel').textContent = new Date(year, month, day).toLocaleDateString(undefined, {
-        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
-      });
+      $('calSelectedLabel').textContent = new Date(year, month, day).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
       $('calLinksList').innerHTML = '<div class="empty-state">Loading links...</div>';
 
       const data = await apiFetch(`/api/links?from=${encodeURIComponent(start)}&to=${encodeURIComponent(end)}&limit=50`);
       storeLinks(data.links);
-      if (!data.links.length) {
-        $('calLinksList').innerHTML = '<div class="empty-state">No links created on this date.</div>';
-        return;
-      }
-      $('calLinksList').innerHTML = data.links.map(renderLinkCard).join('');
+      $('calLinksList').innerHTML = data.links.length
+        ? data.links.map(renderLinkCard).join('')
+        : '<div class="empty-state">No links created on this date.</div>';
     }
 
-    // Section 4: Analytics Rendering
+    // ================= SECTION 4: ANALYTICS & DETAILS =================
     function renderBreakdown(containerId, items, total) {
       const el = $(containerId);
       if (!items || !items.length) {
@@ -1820,97 +1877,32 @@
               <span class="bar-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
               <span class="bar-count">${item.count} (${share}%)</span>
             </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%;"></div>
-            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
           </div>
         `;
       }).join('');
     }
 
-    function renderClicksChart(daily) {
-      const canvas = $('clicksChart');
-      if (!canvas || !window.Chart) return;
-      if (analyticsChart) {
-        analyticsChart.destroy();
-        analyticsChart = null;
-      }
-
-      const labels = daily.map((d) => {
-        const dt = new Date(`${d.date}T00:00:00Z`);
-        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
-      });
-      const values = daily.map((d) => d.clicks);
-
-      const ctx = canvas.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 230);
-      grad.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
-      grad.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
-
-      analyticsChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Clicks',
-            data: values,
-            borderColor: '#4f46e5',
-            backgroundColor: grad,
-            borderWidth: 2,
-            fill: true,
-            tension: 0.3,
-            pointRadius: daily.length > 30 ? 0 : 3,
-            pointHoverRadius: 5,
-            pointBackgroundColor: '#4f46e5'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#18181b',
-              padding: 10,
-              cornerRadius: 8,
-              displayColors: false
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: '#71717a', maxTicksLimit: 8, font: { size: 11 } }
-            },
-            y: {
-              beginAtZero: true,
-              grid: { color: '#f4f4f5' },
-              ticks: { color: '#71717a', precision: 0, font: { size: 11 } }
-            }
-          }
-        }
-      });
-    }
-
-    async function loadAnalytics(slug, days = analyticsDays, showFeedback = false) {
-      analyticsDays = days;
-      $('analyticsSubtitle').textContent = `Last ${days} days`;
+    async function loadAnalytics(slug, hours = analyticsHours, showFeedback = false) {
+      analyticsHours = hours;
+      const labelMap = { 24: 'Last 24 hours (hourly)', 168: 'Last 7 days', 720: 'Last 30 days', 2160: 'Last 90 days' };
+      $('analyticsSubtitle').textContent = labelMap[hours] || `Last ${hours}h`;
       document.querySelectorAll('#analyticsRange .seg-btn').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.days) === days);
+        btn.classList.toggle('active', Number(btn.dataset.hours) === hours);
       });
 
       const refreshBtn = $('refreshAnalyticsBtn');
       refreshBtn.disabled = true;
       refreshBtn.classList.add('spinning');
-
       $('analyticsStatus').classList.add('hidden');
       $('analyticsContent').classList.remove('hidden');
 
       try {
         const [analytics, latestStats] = await Promise.all([
-          apiFetch(`/api/links/${encodeURIComponent(slug)}/analytics?days=${days}`),
+          apiFetch(`/api/links/${encodeURIComponent(slug)}/analytics?hours=${hours}`),
           apiFetch(`/api/stats/${encodeURIComponent(slug)}`).catch(() => null)
         ]);
+        lastAnalyticsData = analytics;
 
         if (latestStats && selectedLink && selectedLink.slug === slug) {
           selectedLink = latestStats;
@@ -1918,22 +1910,43 @@
           populateOverview(latestStats);
         }
 
-        $('kpiTotal').textContent = analytics.totalInRange;
-        $('kpiHuman').textContent = analytics.humanClicks;
-        $('kpiBots').textContent = analytics.botClicks;
+        $('kpiTotal').textContent = analytics.totalInRange ?? 0;
+        $('kpiUnique').textContent = analytics.uniqueVisitors ?? 0;
+        $('kpiHuman').textContent = analytics.humanClicks ?? 0;
+        $('kpiBots').textContent = analytics.botClicks ?? 0;
 
-        renderClicksChart(analytics.daily || []);
+        const series = analytics.series || [];
+        const isHourly = analytics.granularity === 'hour';
+        const labels = series.map((s) => {
+          const d = new Date(s.bucket);
+          return isHourly
+            ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+            : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        });
+        analyticsChart = renderLineChart('clicksChart', analyticsChart, labels, series.map((s) => s.clicks));
+
         renderBreakdown('bdReferrers', analytics.referrers, analytics.totalInRange);
         renderBreakdown('bdCountries', analytics.countries, analytics.totalInRange);
+        renderBreakdown('bdCities', analytics.cities, analytics.totalInRange);
         renderBreakdown('bdDevices', analytics.devices, analytics.totalInRange);
         renderBreakdown('bdBrowsers', analytics.browsers, analytics.totalInRange);
         renderBreakdown('bdOs', analytics.os, analytics.totalInRange);
 
+        const recent = analytics.recent || [];
+        $('recentClicksBody').innerHTML = recent.length
+          ? recent.map((c) => `
+              <tr>
+                <td class="mono" style="font-size:0.78rem;">${escapeHtml(formatDateTime(c.clicked_at))}</td>
+                <td>${escapeHtml(c.city && c.city !== 'Unknown' ? `${c.city}, ${c.country}` : c.country)}</td>
+                <td class="mono" style="font-size:0.78rem;">${escapeHtml(c.referrer)}</td>
+                <td>${escapeHtml(c.device)} &middot; ${escapeHtml(c.browser)} (${escapeHtml(c.os)})</td>
+                <td><span class="code-pill">${c.is_bot ? 'Bot' : 'Human'}</span></td>
+              </tr>
+            `).join('')
+          : '<tr><td colspan="5" class="empty-state">No clicks recorded in this time range.</td></tr>';
+
         if (showFeedback) showToast('Analytics refreshed');
       } catch (err) {
-        $('kpiTotal').textContent = '—';
-        $('kpiHuman').textContent = '—';
-        $('kpiBots').textContent = '—';
         $('analyticsContent').classList.add('hidden');
         $('analyticsStatus').textContent = `Unable to load analytics: ${err.message}`;
         $('analyticsStatus').classList.remove('hidden');
@@ -1951,23 +1964,22 @@
       $('detTargetLink').textContent = link.targetUrl;
       $('detTargetLink').href = link.targetUrl;
 
-      const titleTag = $('detTitleTag');
-      if (link.title) {
-        titleTag.textContent = link.title;
-        titleTag.classList.remove('hidden');
-      } else {
-        titleTag.classList.add('hidden');
-      }
+      $('detTagPill').textContent = link.tag ? `#${link.tag}` : '';
+      $('detTagPill').classList.toggle('hidden', !link.tag);
 
-      $('detClicks').textContent = Number(link.clicks || 0);
+      $('detTitleTag').textContent = link.title || '';
+      $('detTitleTag').classList.toggle('hidden', !link.title);
+
+      $('detLockPill').classList.toggle('hidden', !link.hasPassword);
+      $('detClicks').textContent = `${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''}`;
       $('detCreated').textContent = formatShortDate(link.createdAt);
       $('detLastClicked').textContent = formatDateTime(link.lastClickedAt);
       $('detExpiresLabel').textContent = link.expiresAt ? formatDateTime(link.expiresAt) : 'Never';
       $('detCodePill').textContent = String(link.redirectCode || 302);
 
       const badge = $('detBadge');
-      badge.className = 'badge ' + (link.isExpired ? 'expired' : link.isActive ? 'active' : 'paused');
-      badge.textContent = link.isExpired ? 'Expired' : link.isActive ? 'Active' : 'Paused';
+      badge.className = 'badge ' + (link.isExpired || link.isMaxed ? 'expired' : link.isActive ? 'active' : 'paused');
+      badge.textContent = link.isExpired ? 'Expired' : link.isMaxed ? 'Maxed' : link.isActive ? 'Active' : 'Paused';
 
       $('detToggleBtn').textContent = link.isActive ? 'Pause Link' : 'Enable Link';
     }
@@ -1975,12 +1987,15 @@
     function populateEditForm(link) {
       $('editUrl').value = link.targetUrl;
       $('editTitle').value = link.title || '';
+      $('editTag').value = link.tag || '';
       $('editRedirect').value = String(link.redirectCode || 302);
+      $('editMaxClicks').value = link.maxClicks || '';
+      $('editPassword').value = '';
+      $('clearPassword').checked = false;
       $('editExpires').value = toLocalInputValue(link.expiresAt);
       $('clearExpiry').checked = false;
     }
 
-    // Section 4: Details & Edit
     function openDetails(link, initialTab = 'analytics') {
       selectedLink = link;
       linkStore.set(link.slug, link);
@@ -1995,15 +2010,22 @@
 
       switchSection('details');
       switchDetailTab(initialTab);
-      loadAnalytics(link.slug, analyticsDays);
+      loadAnalytics(link.slug, analyticsHours);
     }
 
     // ================= EVENT LISTENERS =================
+    $('themeToggleBtn').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      if (currentSection === 'overview') loadOverview(overviewDays);
+      if (currentSection === 'details' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours);
+    });
+
     $('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       apiKey = $('apiKeyInput').value.trim();
       try {
-        await loadRecent3();
+        await loadOverview(7);
         await loadHealth();
         if ($('rememberKey').checked) localStorage.setItem('shortener_key', apiKey);
         else sessionStorage.setItem('shortener_key', apiKey);
@@ -2026,69 +2048,46 @@
       btn.addEventListener('click', () => switchSection(btn.dataset.section));
     });
 
-    $('detailTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.view-tab[data-tab]');
-      if (!btn) return;
-      switchDetailTab(btn.dataset.tab);
-    });
-
-    $('analyticsRange').addEventListener('click', (e) => {
+    $('overviewRange').addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn[data-days]');
-      if (!btn || !selectedLink) return;
-      loadAnalytics(selectedLink.slug, Number(btn.dataset.days));
+      if (btn) loadOverview(Number(btn.dataset.days));
     });
+    $('refreshOverviewBtn').addEventListener('click', () => loadOverview(overviewDays, true));
 
-    $('refreshAnalyticsBtn').addEventListener('click', () => {
-      if (!selectedLink) return;
-      loadAnalytics(selectedLink.slug, analyticsDays, true);
-    });
-
-    $('expiryPresets').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-add-hours]');
+    // Single / Bulk Mode Toggle
+    $('createModeToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn[data-mode]');
       if (!btn) return;
-      const hours = Number(btn.dataset.addHours);
-      const target = new Date(Date.now() + hours * 60 * 60 * 1000);
-      $('editExpires').value = toLocalInputValue(target.toISOString());
-      $('clearExpiry').checked = false;
+      const mode = btn.dataset.mode;
+      document.querySelectorAll('#createModeToggle .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      $('singleCreateCard').classList.toggle('hidden', mode !== 'single');
+      $('bulkCreateCard').classList.toggle('hidden', mode !== 'bulk');
     });
 
-    $('clearExpiry').addEventListener('change', (e) => {
-      if (e.target.checked) $('editExpires').value = '';
-    });
-
-    $('editResetBtn').addEventListener('click', () => {
-      if (selectedLink) {
-        populateEditForm(selectedLink);
-        showToast('Form reset');
-      }
-    });
-
-    $('lockBtn').addEventListener('click', () => {
-      apiKey = '';
-      sessionStorage.removeItem('shortener_key');
-      localStorage.removeItem('shortener_key');
-      $('apiKeyInput').value = '';
-      closeDrawer();
-      $('appView').classList.add('hidden');
-      $('mobileBar').classList.add('hidden');
-      $('authView').classList.remove('hidden');
-    });
-
-    $('flushCacheBtn').addEventListener('click', async () => {
-      try {
-        const res = await apiFetch('/api/cache/clear', { method: 'POST' });
-        showToast(`Cleared ${res.cleared} cached slugs`);
-        loadHealth();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
+    $('utmToggleBtn').addEventListener('click', () => $('utmPanel').classList.toggle('hidden'));
 
     $('createForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const body = { url: $('newUrl').value.trim(), redirectCode: Number($('newRedirect').value) };
+      let finalUrl = $('newUrl').value.trim();
+      const us = $('utmSource').value.trim();
+      const um = $('utmMedium').value.trim();
+      const uc = $('utmCampaign').value.trim();
+      if (us || um || uc) {
+        try {
+          const u = new URL(finalUrl);
+          if (us) u.searchParams.set('utm_source', us);
+          if (um) u.searchParams.set('utm_medium', um);
+          if (uc) u.searchParams.set('utm_campaign', uc);
+          finalUrl = u.toString();
+        } catch {}
+      }
+
+      const body = { url: finalUrl, redirectCode: Number($('newRedirect').value) };
       if ($('newSlug').value.trim()) body.slug = $('newSlug').value.trim();
       if ($('newTitle').value.trim()) body.title = $('newTitle').value.trim();
+      if ($('newTag').value.trim()) body.tag = $('newTag').value.trim();
+      if ($('newMaxClicks').value) body.maxClicks = Number($('newMaxClicks').value);
+      if ($('newPassword').value.trim()) body.password = $('newPassword').value.trim();
       if ($('newExpires').value) body.expiresAt = new Date($('newExpires').value).toISOString();
 
       try {
@@ -2096,6 +2095,7 @@
         lastCreatedLink = created;
         linkStore.set(created.slug, created);
         $('createForm').reset();
+        $('utmPanel').classList.add('hidden');
 
         $('createdLinkAnchor').href = created.shortUrl;
         $('createdLinkAnchor').textContent = created.shortUrl;
@@ -2110,68 +2110,136 @@
       }
     });
 
-    $('createdCopyBtn').addEventListener('click', () => {
-      if (lastCreatedLink) copyText(lastCreatedLink.shortUrl);
+    $('bulkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const urls = $('bulkUrls').value.split(/\r?\n/).map((u) => u.trim()).filter(Boolean);
+      if (!urls.length || urls.length > 25) {
+        return showToast('Enter between 1 and 25 URLs');
+      }
+      const tag = $('bulkTag').value.trim() || undefined;
+      const redirectCode = Number($('bulkRedirect').value);
+      const links = urls.map((url) => ({ url, tag, redirectCode }));
+
+      try {
+        const res = await apiFetch('/api/shorten/batch', { method: 'POST', body: JSON.stringify({ links }) });
+        storeLinks(res.links);
+        $('bulkForm').reset();
+        $('bulkResults').classList.remove('hidden');
+        $('bulkResults').innerHTML = `
+          <div style="font-size:0.8rem;font-weight:600;margin-bottom:8px;">Created ${res.count} short links:</div>
+          ${res.links.map(renderLinkCard).join('')}
+        `;
+        showToast(`Created ${res.count} links`);
+        loadRecent3();
+        loadHealth();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
-    $('createdDetailsBtn').addEventListener('click', () => {
-      if (lastCreatedLink) openDetails(lastCreatedLink, 'analytics');
-    });
+    $('createdCopyBtn').addEventListener('click', () => lastCreatedLink && copyText(lastCreatedLink.shortUrl));
+    $('createdQrBtn').addEventListener('click', () => lastCreatedLink && openQrModal(lastCreatedLink.slug, lastCreatedLink.shortUrl));
+    $('createdDetailsBtn').addEventListener('click', () => lastCreatedLink && openDetails(lastCreatedLink, 'analytics'));
 
+    // All Links Filters & Export
     $('searchInput').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         pageState.query = e.target.value.trim();
         pageState.offset = 0;
         loadAllLinks().catch((err) => showToast(err.message));
-      }, 300);
+      }, 280);
+    });
+    $('filterStatus').addEventListener('change', (e) => { pageState.status = e.target.value; pageState.offset = 0; loadAllLinks(); });
+    $('filterTag').addEventListener('change', (e) => { pageState.tag = e.target.value; pageState.offset = 0; loadAllLinks(); });
+    $('sortSelect').addEventListener('change', (e) => { pageState.sort = e.target.value; pageState.offset = 0; loadAllLinks(); });
+    $('prevPage').addEventListener('click', () => { pageState.offset = Math.max(0, pageState.offset - PAGE_SIZE); loadAllLinks(); });
+    $('nextPage').addEventListener('click', () => { pageState.offset += PAGE_SIZE; loadAllLinks(); });
+
+    $('exportLinksCsvBtn').addEventListener('click', () => {
+      if (!pageState.links.length) return showToast('No links to export');
+      const rows = [
+        ['Slug', 'Short URL', 'Destination', 'Title', 'Tag', 'Clicks', 'Status', 'Created At'],
+        ...pageState.links.map((l) => [
+          l.slug, l.shortUrl, l.targetUrl, l.title || '', l.tag || '', l.clicks,
+          l.isExpired ? 'Expired' : l.isActive ? 'Active' : 'Paused', l.createdAt || ''
+        ])
+      ];
+      downloadCsv(`links-export-${new Date().toISOString().slice(0, 10)}.csv`, rows);
     });
 
-    $('prevPage').addEventListener('click', () => {
-      pageState.offset = Math.max(0, pageState.offset - PAGE_SIZE);
-      loadAllLinks();
-    });
-
-    $('nextPage').addEventListener('click', () => {
-      pageState.offset += PAGE_SIZE;
-      loadAllLinks();
-    });
-
-    $('calPrev').addEventListener('click', () => {
-      calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1);
-      renderCalendar();
-    });
-
-    $('calNext').addEventListener('click', () => {
-      calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1);
-      renderCalendar();
-    });
-
+    // Calendar
+    $('calPrev').addEventListener('click', () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() - 1, 1); renderCalendar(); });
+    $('calNext').addEventListener('click', () => { calDate = new Date(calDate.getFullYear(), calDate.getMonth() + 1, 1); renderCalendar(); });
     $('calDays').addEventListener('click', (e) => {
       const btn = e.target.closest('.cal-day[data-day]');
       if (!btn) return;
       document.querySelectorAll('.cal-day').forEach((d) => d.classList.remove('selected'));
       btn.classList.add('selected');
-      loadLinksForDate(calDate.getFullYear(), calDate.getMonth(), Number(btn.dataset.day))
-        .catch((err) => showToast(err.message));
+      loadLinksForDate(calDate.getFullYear(), calDate.getMonth(), Number(btn.dataset.day)).catch((err) => showToast(err.message));
     });
 
-    document.addEventListener('click', (e) => {
-      const copyBtn = e.target.closest('[data-copy-url]');
-      if (copyBtn) {
-        copyText(copyBtn.getAttribute('data-copy-url'));
-        return;
-      }
-      const detBtn = e.target.closest('[data-open-slug]');
-      if (detBtn) {
-        const link = linkStore.get(detBtn.getAttribute('data-open-slug'));
-        if (link) openDetails(link, 'analytics');
+    // Details Tabs & Analytics Controls
+    $('detailTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.view-tab[data-tab]');
+      if (btn) switchDetailTab(btn.dataset.tab);
+    });
+    $('analyticsRange').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn[data-hours]');
+      if (btn && selectedLink) loadAnalytics(selectedLink.slug, Number(btn.dataset.hours));
+    });
+    $('refreshAnalyticsBtn').addEventListener('click', () => selectedLink && loadAnalytics(selectedLink.slug, analyticsHours, true));
+
+    $('exportAnalyticsCsvBtn').addEventListener('click', () => {
+      if (!lastAnalyticsData || !selectedLink) return showToast('No analytics loaded');
+      const rows = [
+        ['Bucket', 'Clicks'],
+        ...(lastAnalyticsData.series || []).map((s) => [s.bucket, s.clicks])
+      ];
+      downloadCsv(`${selectedLink.slug}-analytics.csv`, rows);
+    });
+
+    // Edit Form
+    $('expiryPresets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add-hours]');
+      if (!btn) return;
+      const target = new Date(Date.now() + Number(btn.dataset.addHours) * 3600 * 1000);
+      $('editExpires').value = toLocalInputValue(target.toISOString());
+      $('clearExpiry').checked = false;
+    });
+    $('clearExpiry').addEventListener('change', (e) => { if (e.target.checked) $('editExpires').value = ''; });
+    $('editResetBtn').addEventListener('click', () => { if (selectedLink) { populateEditForm(selectedLink); showToast('Form reset'); } });
+
+    $('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedLink) return;
+      const body = {
+        url: $('editUrl').value.trim(),
+        title: $('editTitle').value.trim() || null,
+        tag: $('editTag').value.trim() || null,
+        redirectCode: Number($('editRedirect').value),
+        maxClicks: $('editMaxClicks').value ? Number($('editMaxClicks').value) : null
+      };
+      if ($('clearPassword').checked) body.password = null;
+      else if ($('editPassword').value.trim()) body.password = $('editPassword').value.trim();
+
+      if ($('clearExpiry').checked) body.expiresAt = null;
+      else if ($('editExpires').value) body.expiresAt = new Date($('editExpires').value).toISOString();
+
+      try {
+        const updated = await apiFetch(`/api/links/${encodeURIComponent(selectedLink.slug)}`, { method: 'PATCH', body: JSON.stringify(body) });
+        selectedLink = updated;
+        linkStore.set(updated.slug, updated);
+        populateOverview(updated);
+        populateEditForm(updated);
+        showToast('Changes saved');
+      } catch (err) {
+        showToast(err.message);
       }
     });
 
-    $('detBackBtn').addEventListener('click', () => switchSection(previousSection || 'add'));
-    $('detCopyBtn').addEventListener('click', () => { if (selectedLink) copyText(selectedLink.shortUrl); });
-
+    $('detBackBtn').addEventListener('click', () => switchSection(previousSection || 'overview'));
+    $('detCopyBtn').addEventListener('click', () => selectedLink && copyText(selectedLink.shortUrl));
     $('detToggleBtn').addEventListener('click', async () => {
       if (!selectedLink) return;
       try {
@@ -2200,32 +2268,6 @@
       }
     });
 
-    $('editForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!selectedLink) return;
-      const body = {
-        url: $('editUrl').value.trim(),
-        title: $('editTitle').value.trim() || null,
-        redirectCode: Number($('editRedirect').value)
-      };
-      if ($('clearExpiry').checked) body.expiresAt = null;
-      else if ($('editExpires').value) body.expiresAt = new Date($('editExpires').value).toISOString();
-
-      try {
-        const updated = await apiFetch(`/api/links/${encodeURIComponent(selectedLink.slug)}`, {
-          method: 'PATCH',
-          body: JSON.stringify(body)
-        });
-        selectedLink = updated;
-        linkStore.set(updated.slug, updated);
-        populateOverview(updated);
-        populateEditForm(updated);
-        showToast('Changes saved');
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
     $('downloadQrBtn').addEventListener('click', () => {
       const canvas = $('qrContainer').querySelector('canvas');
       if (!canvas || !selectedLink) return;
@@ -2235,8 +2277,99 @@
       a.click();
     });
 
+    // Quick QR Modal
+    $('qrModalClose').addEventListener('click', closeQrModal);
+    $('qrModal').addEventListener('click', (e) => { if (e.target === $('qrModal')) closeQrModal(); });
+    $('qrModalDownload').addEventListener('click', () => {
+      const canvas = $('qrModalCanvas').querySelector('canvas');
+      if (!canvas || !qrModalSlug) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `${qrModalSlug}-qr.png`;
+      a.click();
+    });
+
+    // Global Delegated Clicks (Copy, Details, Quick QR, Inline Pause/Enable)
+    document.addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('[data-copy-url]');
+      if (copyBtn) return copyText(copyBtn.getAttribute('data-copy-url'));
+
+      const qrBtn = e.target.closest('[data-qr-slug]');
+      if (qrBtn) return openQrModal(qrBtn.getAttribute('data-qr-slug'), qrBtn.getAttribute('data-qr-url'));
+
+      const toggleBtn = e.target.closest('[data-toggle-slug]');
+      if (toggleBtn) {
+        const slug = toggleBtn.getAttribute('data-toggle-slug');
+        const currentlyActive = toggleBtn.getAttribute('data-active') === 'true';
+        try {
+          await apiFetch(`/api/links/${encodeURIComponent(slug)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ isActive: !currentlyActive })
+          });
+          showToast(currentlyActive ? `Paused /${slug}` : `Enabled /${slug}`);
+          loadAllLinks();
+        } catch (err) {
+          showToast(err.message);
+        }
+        return;
+      }
+
+      const detBtn = e.target.closest('[data-open-slug]');
+      if (detBtn) {
+        const link = linkStore.get(detBtn.getAttribute('data-open-slug'));
+        if (link) openDetails(link, 'analytics');
+      }
+    });
+
+    // Keyboard Shortcuts (N = New Link, / = Search, R = Refresh, Esc = Back/Close)
+    document.addEventListener('keydown', (e) => {
+      if ($('appView').classList.contains('hidden')) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (!$('qrModal').classList.contains('hidden')) closeQrModal();
+        else if (currentSection === 'details') switchSection(previousSection || 'overview');
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        switchSection('add');
+        $('newUrl').focus();
+      } else if (e.key === '/') {
+        e.preventDefault();
+        switchSection('all');
+        $('searchInput').focus();
+      } else if (e.key.toLowerCase() === 'r') {
+        if (currentSection === 'overview') loadOverview(overviewDays, true);
+        if (currentSection === 'details' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours, true);
+      }
+    });
+
+    $('flushCacheBtn').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/cache/clear', { method: 'POST' });
+        showToast(`Cleared ${res.cleared} cached slugs`);
+        loadHealth();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    $('lockBtn').addEventListener('click', () => {
+      apiKey = '';
+      sessionStorage.removeItem('shortener_key');
+      localStorage.removeItem('shortener_key');
+      $('apiKeyInput').value = '';
+      closeDrawer();
+      $('appView').classList.add('hidden');
+      $('mobileBar').classList.add('hidden');
+      $('authView').classList.remove('hidden');
+    });
+
+    // Auto-unlock if key is saved
     if (apiKey) {
-      loadRecent3().then(() => {
+      loadOverview(7).then(() => {
         loadHealth();
         $('authView').classList.add('hidden');
         $('mobileBar').classList.remove('hidden');
