@@ -337,7 +337,7 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .card-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; }
+    .card-title { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
 
     /* ================= FORMS & INPUTS ================= */
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -385,6 +385,19 @@
       white-space: nowrap;
       user-select: none;
     }
+    .input-suffix-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      border: none;
+      border-left: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .input-suffix-btn:hover { background: var(--border); color: var(--text); }
     .input-group input { border: none; border-radius: 0; box-shadow: none !important; font-family: var(--mono); font-size: 0.86rem; }
 
     .search-wrap { position: relative; flex: 1; min-width: 200px; }
@@ -395,11 +408,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-secondary);
       cursor: pointer;
       user-select: none;
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .check-row input { width: auto; accent-color: var(--accent); }
 
@@ -411,7 +424,7 @@
       margin-top: 8px;
     }
 
-    /* ================= BUTTONS ================= */
+    /* ================= BUTTONS & ICON ACTIONS ================= */
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .btn {
@@ -446,7 +459,47 @@
 
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
     .btn-xs { padding: 3px 8px; font-size: 0.74rem; border-radius: 6px; }
-    .btn-icon { padding: 5px; width: 28px; height: 28px; }
+    .btn-icon { padding: 0; width: 30px; height: 30px; border-radius: 7px; }
+
+    /* Action icon buttons on link rows */
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .icon-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .icon-action:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .icon-action.analytics:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .icon-action.edit:hover {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: var(--ok-border);
+    }
+    .icon-action.pause:hover {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
 
     .seg-group {
       display: inline-flex;
@@ -470,25 +523,6 @@
     }
     .seg-btn:hover { color: var(--text); }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-xs); }
-
-    .view-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
-    .view-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 10px 16px;
-      border: none;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: -1px;
-    }
-    .view-tab:hover { color: var(--text); }
-    .view-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* ================= BANNERS & TAGS ================= */
     .created-banner {
@@ -522,6 +556,7 @@
     .code-pill {
       display: inline-flex;
       align-items: center;
+      gap: 4px;
       padding: 2px 8px;
       border-radius: 999px;
       font-family: var(--mono);
@@ -530,6 +565,19 @@
       background: var(--surface-subtle);
       color: var(--text-secondary);
       border: 1px solid var(--border);
+    }
+
+    .unsaved-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--warn);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     /* ================= LINK LIST & TABLE ================= */
@@ -674,27 +722,69 @@
     .bar-track { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
 
-    /* ================= DETAILS OVERVIEW & EDIT ================= */
+    /* ================= LINK OVERVIEW BANNER ================= */
     .det-overview {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 22px;
+      padding: 18px 22px;
       margin-bottom: 18px;
     }
     .det-top-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .det-short-url { font-family: var(--mono); font-size: 1.05rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+    .det-short-url { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; color: var(--accent); text-decoration: none; }
     .det-short-url:hover { text-decoration: underline; }
-    .det-target-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.84rem; color: var(--muted); max-width: 660px; }
+    .det-target-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.84rem; color: var(--muted); max-width: 680px; }
     .det-target-row a { color: var(--text-secondary); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .det-target-row a:hover { text-decoration: underline; color: var(--text); }
     .det-meta-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 14px; }
     .det-meta-item span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
     .det-meta-item strong { font-size: 0.86rem; font-weight: 600; color: var(--text); }
 
-    .edit-layout { display: grid; grid-template-columns: 1fr 280px; gap: 18px; align-items: start; }
-    .edit-section-divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+    /* ================= IMPROVED EDIT PAGE ================= */
+    .edit-layout { display: grid; grid-template-columns: 1fr 290px; gap: 18px; align-items: start; }
+    .edit-stack { display: flex; flex-direction: column; gap: 16px; }
+    .edit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-xs);
+    }
+    .edit-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .edit-card-head h2 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .edit-card-head svg { color: var(--accent); }
+
     .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .save-bar {
+      position: sticky;
+      bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      z-index: 20;
+    }
 
     .qr-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
     .qr-canvas-wrap { background: #fff; padding: 14px; border-radius: var(--radius); border: 1px solid var(--border); display: inline-flex; }
@@ -1009,7 +1099,10 @@
 
             <div>
               <label for="newTag">Tag / Category (optional)</label>
-              <input id="newTag" type="text" placeholder="e.g. notes, social, tools" pattern="[A-Za-z0-9_-]{1,32}" />
+              <div class="input-group">
+                <span class="input-prefix">#</span>
+                <input id="newTag" type="text" placeholder="notes, social, tools" pattern="[A-Za-z0-9_-]{1,32}" />
+              </div>
             </div>
 
             <div>
@@ -1051,7 +1144,8 @@
             <div class="btn-row">
               <button id="createdCopyBtn" type="button" class="btn btn-sm btn-accent">Copy</button>
               <button id="createdQrBtn" type="button" class="btn btn-sm">QR</button>
-              <button id="createdDetailsBtn" type="button" class="btn btn-sm">View Details</button>
+              <button id="createdAnalyticsBtn" type="button" class="btn btn-sm">Analytics</button>
+              <button id="createdEditBtn" type="button" class="btn btn-sm">Edit</button>
             </div>
           </div>
         </div>
@@ -1097,7 +1191,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">All Links</h1>
-            <p class="page-sub">Search, filter, sort, and export your short links.</p>
+            <p class="page-sub">Search, filter, sort, and quickly open Analytics or Edit for any link.</p>
           </div>
           <div class="btn-row">
             <button id="exportLinksCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
@@ -1189,19 +1283,23 @@
         </div>
       </section>
 
-      <!-- ================= SECTION 4: LINK DETAILS (ANALYTICS + EDIT TABS) ================= -->
-      <section id="sec-details" class="view-section hidden">
+      <!-- ================= SECTION 4: DEDICATED ANALYTICS PAGE ================= -->
+      <section id="sec-analytics" class="view-section hidden">
         <div class="page-header" style="margin-bottom: 16px;">
           <div class="btn-row">
-            <button id="detBackBtn" type="button" class="btn btn-sm">&larr; Back</button>
-            <h1 id="detHeading" class="page-title mono" style="font-size: 1.25rem;">/slug</h1>
-            <span id="detBadge" class="badge active">Active</span>
-            <span id="detCodePill" class="code-pill">302</span>
-            <span id="detLockPill" class="code-pill hidden">Protected</span>
+            <button id="anBackBtn" type="button" class="btn btn-sm">&larr; Back</button>
+            <h1 id="anHeading" class="page-title mono" style="font-size: 1.25rem;">/slug</h1>
+            <span id="anBadge" class="badge active">Active</span>
+            <span id="anCodePill" class="code-pill">302</span>
+            <span id="anLockPill" class="code-pill hidden">Protected</span>
           </div>
           <div class="btn-row">
-            <button id="detCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
-            <a id="detOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open &#8599;</a>
+            <button id="anGoEditBtn" type="button" class="btn btn-sm">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Edit Link
+            </button>
+            <button id="anCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
+            <a id="anOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open &#8599;</a>
           </div>
         </div>
 
@@ -1209,13 +1307,13 @@
           <div class="det-top-row">
             <div style="min-width: 0; flex: 1;">
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <a id="detSub" href="#" target="_blank" rel="noopener" class="det-short-url"></a>
-                <span id="detTagPill" class="tag-pill hidden"></span>
-                <span id="detTitleTag" class="link-title-tag hidden"></span>
+                <a id="anSub" href="#" target="_blank" rel="noopener" class="det-short-url"></a>
+                <span id="anTagPill" class="tag-pill hidden"></span>
+                <span id="anTitleTag" class="link-title-tag hidden"></span>
               </div>
               <div class="det-target-row">
                 <span>&rarr;</span>
-                <a id="detTargetLink" href="#" target="_blank" rel="noopener"></a>
+                <a id="anTargetLink" href="#" target="_blank" rel="noopener"></a>
               </div>
             </div>
           </div>
@@ -1223,231 +1321,289 @@
           <div class="det-meta-grid">
             <div class="det-meta-item">
               <span>All-Time Clicks</span>
-              <strong id="detClicks" class="mono">0</strong>
+              <strong id="anClicks" class="mono">0</strong>
             </div>
             <div class="det-meta-item">
               <span>Created</span>
-              <strong id="detCreated">—</strong>
+              <strong id="anCreated">—</strong>
             </div>
             <div class="det-meta-item">
               <span>Last Clicked</span>
-              <strong id="detLastClicked">Never</strong>
+              <strong id="anLastClicked">Never</strong>
             </div>
             <div class="det-meta-item">
               <span>Expiration</span>
-              <strong id="detExpiresLabel">Never</strong>
+              <strong id="anExpiresLabel">Never</strong>
             </div>
           </div>
         </div>
 
-        <div class="view-tabs" id="detailTabs">
-          <button type="button" class="view-tab active" data-tab="analytics">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            Analytics
-          </button>
-          <button type="button" class="view-tab" data-tab="edit">
-            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-            Edit &amp; Settings
-          </button>
-        </div>
-
-        <!-- TAB 1: ANALYTICS -->
-        <div id="tab-analytics" class="detail-pane">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">Click Performance</h2>
-                <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
-              </div>
-              <div class="btn-row">
-                <button id="exportAnalyticsCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
-                <button id="refreshAnalyticsBtn" type="button" class="btn btn-sm" title="Refresh (R)">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                  Refresh
-                </button>
-                <div class="seg-group" id="analyticsRange">
-                  <button type="button" class="seg-btn" data-hours="24">24h</button>
-                  <button type="button" class="seg-btn active" data-hours="168">7d</button>
-                  <button type="button" class="seg-btn" data-hours="720">30d</button>
-                  <button type="button" class="seg-btn" data-hours="2160">90d</button>
-                </div>
-              </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Click Performance</h2>
+              <p id="analyticsSubtitle" class="page-sub" style="margin-top: 1px; font-size: 0.78rem;">Last 7 days</p>
             </div>
-
-            <div class="kpi-grid-4">
-              <div class="kpi-box">
-                <div class="kpi-label">Clicks in Range</div>
-                <div id="kpiTotal" class="kpi-val">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Unique Visitors</div>
-                <div id="kpiUnique" class="kpi-val">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Human Clicks</div>
-                <div id="kpiHuman" class="kpi-val">—</div>
-              </div>
-              <div class="kpi-box">
-                <div class="kpi-label">Bot / Preview</div>
-                <div id="kpiBots" class="kpi-val">—</div>
-              </div>
-            </div>
-
-            <div id="analyticsStatus" class="empty-state hidden"></div>
-
-            <div id="analyticsContent">
-              <div class="chart-box">
-                <canvas id="clicksChart"></canvas>
-              </div>
-
-              <!-- Balanced 3x2 grid (6 cards) -->
-              <div class="breakdown-grid-3">
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Referrers</div>
-                  <div id="bdReferrers" class="bar-list"></div>
-                </div>
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Countries</div>
-                  <div id="bdCountries" class="bar-list"></div>
-                </div>
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Cities</div>
-                  <div id="bdCities" class="bar-list"></div>
-                </div>
-              </div>
-
-              <div class="breakdown-grid-3" style="margin-bottom: 0;">
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Devices</div>
-                  <div id="bdDevices" class="bar-list"></div>
-                </div>
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Browsers</div>
-                  <div id="bdBrowsers" class="bar-list"></div>
-                </div>
-                <div class="breakdown-panel">
-                  <div class="breakdown-title">Operating Systems</div>
-                  <div id="bdOs" class="bar-list"></div>
-                </div>
+            <div class="btn-row">
+              <button id="exportAnalyticsCsvBtn" type="button" class="btn btn-sm">Export CSV</button>
+              <button id="refreshAnalyticsBtn" type="button" class="btn btn-sm" title="Refresh (R)">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Refresh
+              </button>
+              <div class="seg-group" id="analyticsRange">
+                <button type="button" class="seg-btn" data-hours="24">24h</button>
+                <button type="button" class="seg-btn active" data-hours="168">7d</button>
+                <button type="button" class="seg-btn" data-hours="720">30d</button>
+                <button type="button" class="seg-btn" data-hours="2160">90d</button>
               </div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Recent Activity (Last 10 Clicks)</h2>
+          <div class="kpi-grid-4">
+            <div class="kpi-box">
+              <div class="kpi-label">Clicks in Range</div>
+              <div id="kpiTotal" class="kpi-val">—</div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Location</th>
-                    <th>Referrer</th>
-                    <th>Device / Browser</th>
-                    <th>Type</th>
-                  </tr>
-                </thead>
-                <tbody id="recentClicksBody">
-                  <tr><td colspan="5" class="empty-state">No recent clicks in this range.</td></tr>
-                </tbody>
-              </table>
+            <div class="kpi-box">
+              <div class="kpi-label">Unique Visitors</div>
+              <div id="kpiUnique" class="kpi-val">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Human Clicks</div>
+              <div id="kpiHuman" class="kpi-val">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Bot / Preview</div>
+              <div id="kpiBots" class="kpi-val">—</div>
+            </div>
+          </div>
+
+          <div id="analyticsStatus" class="empty-state hidden"></div>
+
+          <div id="analyticsContent">
+            <div class="chart-box">
+              <canvas id="clicksChart"></canvas>
+            </div>
+
+            <div class="breakdown-grid-3">
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Referrers</div>
+                <div id="bdReferrers" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Countries</div>
+                <div id="bdCountries" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Cities</div>
+                <div id="bdCities" class="bar-list"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-grid-3" style="margin-bottom: 0;">
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Devices</div>
+                <div id="bdDevices" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Browsers</div>
+                <div id="bdBrowsers" class="bar-list"></div>
+              </div>
+              <div class="breakdown-panel">
+                <div class="breakdown-title">Operating Systems</div>
+                <div id="bdOs" class="bar-list"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 2: EDIT & SETTINGS -->
-        <div id="tab-edit" class="detail-pane hidden">
-          <div class="edit-layout">
-            <div class="card">
-              <div class="card-header">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Recent Activity (Last 10 Clicks)</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Location</th>
+                  <th>Referrer</th>
+                  <th>Device / Browser</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody id="recentClicksBody">
+                <tr><td colspan="5" class="empty-state">No recent clicks in this range.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5: DEDICATED IMPROVED EDIT PAGE ================= -->
+      <section id="sec-edit" class="view-section hidden">
+        <div class="page-header" style="margin-bottom: 16px;">
+          <div class="btn-row">
+            <button id="edBackBtn" type="button" class="btn btn-sm">&larr; Back</button>
+            <h1 id="edHeading" class="page-title mono" style="font-size: 1.25rem;">Edit /slug</h1>
+            <span id="edBadge" class="badge active">Active</span>
+            <span id="edUnsavedPill" class="unsaved-pill hidden">Unsaved changes</span>
+          </div>
+          <div class="btn-row">
+            <button id="edGoAnalyticsBtn" type="button" class="btn btn-sm">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              View Analytics
+            </button>
+            <button id="edCopyBtn" type="button" class="btn btn-sm">Copy URL</button>
+            <a id="edOpenBtn" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open &#8599;</a>
+          </div>
+        </div>
+
+        <div class="edit-layout">
+          <form id="editForm" class="edit-stack">
+
+            <!-- Card 1: General & Destination -->
+            <div class="edit-card">
+              <div class="edit-card-head">
+                <h2>
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                  Destination &amp; Identity
+                </h2>
+                <span id="edShortPreview" class="mono" style="font-size: 0.78rem; color: var(--muted);"></span>
+              </div>
+
+              <div class="form-grid">
+                <div class="full">
+                  <label for="editUrl">Destination URL *</label>
+                  <div class="input-group">
+                    <input id="editUrl" type="url" required placeholder="https://example.com/target" />
+                    <button id="testDestBtn" type="button" class="input-suffix-btn" title="Test destination URL in new tab">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </button>
+                  </div>
+                </div>
                 <div>
-                  <h2 class="card-title">Link Configuration</h2>
-                  <p class="page-sub" style="font-size: 0.78rem; margin-top: 2px;">Update destination, tag, click limit, password, or expiration.</p>
+                  <label for="editTitle">Label / Title</label>
+                  <input id="editTitle" type="text" maxlength="120" placeholder="Optional label for easy search" />
+                </div>
+                <div>
+                  <label for="editTag">Tag / Category</label>
+                  <div class="input-group">
+                    <span class="input-prefix">#</span>
+                    <input id="editTag" type="text" pattern="[A-Za-z0-9_-]{1,32}" placeholder="notes, tools, social" />
+                  </div>
                 </div>
               </div>
-
-              <form id="editForm">
-                <div class="form-grid">
-                  <div class="full">
-                    <label for="editUrl">Destination URL *</label>
-                    <input id="editUrl" type="url" required />
-                  </div>
-                  <div>
-                    <label for="editTitle">Label / Title</label>
-                    <input id="editTitle" type="text" maxlength="120" placeholder="Optional title" />
-                  </div>
-                  <div>
-                    <label for="editTag">Tag / Category</label>
-                    <input id="editTag" type="text" pattern="[A-Za-z0-9_-]{1,32}" placeholder="e.g. notes" />
-                  </div>
-                </div>
-
-                <hr class="edit-section-divider" />
-
-                <div class="form-grid">
-                  <div>
-                    <label for="editRedirect">Redirect Type</label>
-                    <select id="editRedirect">
-                      <option value="302">302 Temporary (recommended)</option>
-                      <option value="301">301 Permanent (browser cached)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="editMaxClicks">Max Click Limit</label>
-                    <input id="editMaxClicks" type="number" min="1" placeholder="Leave blank for unlimited" />
-                  </div>
-                  <div>
-                    <label for="editPassword">New Password</label>
-                    <input id="editPassword" type="password" maxlength="64" placeholder="Leave blank to keep current" autocomplete="new-password" />
-                    <label class="check-row" style="margin-top: 6px;">
-                      <input id="clearPassword" type="checkbox" />
-                      Remove password protection
-                    </label>
-                  </div>
-                  <div>
-                    <label for="editExpires">Expires At</label>
-                    <input id="editExpires" type="datetime-local" />
-                    <div class="preset-row" id="expiryPresets">
-                      <button type="button" class="btn btn-xs" data-add-hours="24">+24h</button>
-                      <button type="button" class="btn btn-xs" data-add-hours="168">+7d</button>
-                      <button type="button" class="btn btn-xs" data-add-hours="720">+30d</button>
-                    </div>
-                    <label class="check-row" style="margin-top: 6px;">
-                      <input id="clearExpiry" type="checkbox" />
-                      Remove expiration
-                    </label>
-                  </div>
-                </div>
-
-                <hr class="edit-section-divider" />
-
-                <div class="btn-row" style="justify-content: flex-end;">
-                  <button id="editResetBtn" type="button" class="btn">Reset</button>
-                  <button type="submit" class="btn btn-primary">Save Changes</button>
-                </div>
-              </form>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 18px;">
-              <div class="card qr-card" style="margin-bottom: 0;">
-                <div style="font-size: 0.85rem; font-weight: 600;">QR Code</div>
-                <div id="qrContainer" class="qr-canvas-wrap"></div>
-                <button id="downloadQrBtn" type="button" class="btn btn-sm" style="width: 100%;">
-                  Download PNG
-                </button>
+            <!-- Card 2: Routing & Click Limits -->
+            <div class="edit-card">
+              <div class="edit-card-head">
+                <h2>
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                  Routing &amp; Traffic Limits
+                </h2>
+                <span id="edClicksBadge" class="clicks-pill">0 clicks</span>
               </div>
 
-              <div class="card danger-card" style="margin-bottom: 0;">
-                <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px;">Danger Zone</div>
-                <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
-                  Pause redirects temporarily or permanently delete this slug and its analytics.
-                </p>
-                <div class="btn-row" style="flex-direction: column; align-items: stretch;">
-                  <button id="detToggleBtn" type="button" class="btn btn-sm">Pause Link</button>
-                  <button id="detDeleteBtn" type="button" class="btn btn-danger btn-sm">Delete Link</button>
+              <div class="form-grid">
+                <div>
+                  <label for="editRedirect">Redirect Type</label>
+                  <select id="editRedirect">
+                    <option value="302">302 Temporary (recommended)</option>
+                    <option value="301">301 Permanent (browser cached)</option>
+                  </select>
+                  <div class="field-hint">302 ensures analytics &amp; destination edits take effect immediately.</div>
+                </div>
+                <div>
+                  <label for="editMaxClicks">Max Click Limit</label>
+                  <input id="editMaxClicks" type="number" min="1" placeholder="Unlimited" />
+                  <div class="preset-row" id="maxClickPresets">
+                    <button type="button" class="btn btn-xs" data-set-max="10">10</button>
+                    <button type="button" class="btn btn-xs" data-set-max="50">50</button>
+                    <button type="button" class="btn btn-xs" data-set-max="100">100</button>
+                    <button type="button" class="btn btn-xs" data-set-max="">Unlimited</button>
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Card 3: Access & Expiration -->
+            <div class="edit-card">
+              <div class="edit-card-head">
+                <h2>
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                  Access Control &amp; Expiration
+                </h2>
+                <span id="edPassStatus" class="code-pill">Public</span>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label for="editPassword">Password Protection</label>
+                  <div class="input-group">
+                    <input id="editPassword" type="password" maxlength="64" placeholder="Set or replace password..." autocomplete="new-password" />
+                    <button id="togglePassVisBtn" type="button" class="input-suffix-btn" title="Show/hide password">
+                      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </button>
+                  </div>
+                  <label class="check-row">
+                    <input id="clearPassword" type="checkbox" />
+                    Remove password (make public)
+                  </label>
+                </div>
+
+                <div>
+                  <label for="editExpires">Expires At</label>
+                  <input id="editExpires" type="datetime-local" />
+                  <div class="preset-row" id="expiryPresets">
+                    <button type="button" class="btn btn-xs" data-add-hours="1">+1h</button>
+                    <button type="button" class="btn btn-xs" data-add-hours="24">+24h</button>
+                    <button type="button" class="btn btn-xs" data-add-hours="168">+7d</button>
+                    <button type="button" class="btn btn-xs" data-add-hours="720">+30d</button>
+                  </div>
+                  <label class="check-row">
+                    <input id="clearExpiry" type="checkbox" />
+                    Remove expiration (never expire)
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sticky Save Bar -->
+            <div class="save-bar">
+              <span id="saveBarHint" style="font-size: 0.8rem; color: var(--muted);">All changes synced</span>
+              <div class="btn-row">
+                <button id="editResetBtn" type="button" class="btn btn-sm">Discard</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Right Column: QR & Danger Zone -->
+          <div class="edit-stack">
+            <div class="edit-card qr-card">
+              <div style="font-size: 0.86rem; font-weight: 600;">Shareable QR Code</div>
+              <div id="qrContainer" class="qr-canvas-wrap"></div>
+              <div class="btn-row" style="width: 100%;">
+                <button id="downloadQrBtn" type="button" class="btn btn-sm" style="flex: 1;">Download PNG</button>
+              </div>
+            </div>
+
+            <div class="edit-card">
+              <div style="font-size: 0.86rem; font-weight: 600; margin-bottom: 6px;">Link Availability</div>
+              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
+                Temporarily pause redirects without losing your slug or click history.
+              </p>
+              <button id="edToggleBtn" type="button" class="btn btn-sm" style="width: 100%;">Pause Link</button>
+            </div>
+
+            <div class="edit-card danger-card">
+              <div style="font-size: 0.86rem; font-weight: 600; color: var(--danger); margin-bottom: 6px;">Danger Zone</div>
+              <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 12px;">
+                Permanently delete this short link and all associated click analytics.
+              </p>
+              <button id="edDeleteBtn" type="button" class="btn btn-danger btn-sm" style="width: 100%;">Delete Link Permanently</button>
             </div>
           </div>
         </div>
@@ -1474,6 +1630,16 @@
     const API_BASE = window.location.origin;
     const PAGE_SIZE = 20;
 
+    // Reusable SVG Icons for Link Action Bars
+    const ICONS = {
+      analytics: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+      edit: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+      copy: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
+      qr: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>`,
+      pause: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+      play: `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+    };
+
     let apiKey = sessionStorage.getItem('shortener_key') || localStorage.getItem('shortener_key') || '';
     let currentSection = 'overview';
     let previousSection = 'overview';
@@ -1492,7 +1658,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // Theme Initialization
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('shortener_theme', theme);
@@ -1594,7 +1759,11 @@
     }
 
     function switchSection(name) {
-      if (name !== 'details') previousSection = currentSection === 'details' ? previousSection : currentSection;
+      const isSubPage = (name === 'analytics' || name === 'edit');
+      const wasSubPage = (currentSection === 'analytics' || currentSection === 'edit');
+      if (!isSubPage) previousSection = name;
+      else if (!wasSubPage) previousSection = currentSection;
+
       currentSection = name;
 
       document.querySelectorAll('.view-section').forEach((el) => el.classList.add('hidden'));
@@ -1605,19 +1774,12 @@
       });
 
       closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'instant' });
 
       if (name === 'overview') loadOverview(overviewDays);
       if (name === 'add') loadRecent3();
       if (name === 'all') loadAllLinks();
       if (name === 'calendar') renderCalendar();
-    }
-
-    function switchDetailTab(tab) {
-      document.querySelectorAll('#detailTabs .view-tab').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-      $('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
-      $('tab-edit').classList.toggle('hidden', tab !== 'edit');
     }
 
     async function loadHealth() {
@@ -1693,6 +1855,21 @@
       });
     }
 
+    function renderActionIcons(link, includeToggle = false) {
+      const toggleBtn = includeToggle
+        ? `<button type="button" class="icon-action pause" data-toggle-slug="${escapeHtml(link.slug)}" data-active="${link.isActive}" title="${link.isActive ? 'Pause link' : 'Enable link'}">${link.isActive ? ICONS.pause : ICONS.play}</button>`
+        : '';
+      return `
+        <div class="action-group">
+          <button type="button" class="icon-action analytics" data-open-analytics="${escapeHtml(link.slug)}" title="Analytics">${ICONS.analytics}</button>
+          <button type="button" class="icon-action edit" data-open-edit="${escapeHtml(link.slug)}" title="Edit link">${ICONS.edit}</button>
+          <button type="button" class="icon-action" data-qr-slug="${escapeHtml(link.slug)}" data-qr-url="${escapeHtml(link.shortUrl)}" title="QR Code">${ICONS.qr}</button>
+          <button type="button" class="icon-action" data-copy-url="${escapeHtml(link.shortUrl)}" title="Copy short URL">${ICONS.copy}</button>
+          ${toggleBtn}
+        </div>
+      `;
+    }
+
     function renderLinkCard(link) {
       return `
         <div class="link-row">
@@ -1709,9 +1886,7 @@
           </div>
           <div class="btn-row">
             <span class="clicks-pill" title="Total clicks">${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''}</span>
-            <button type="button" class="btn btn-sm" data-qr-slug="${escapeHtml(link.slug)}" data-qr-url="${escapeHtml(link.shortUrl)}">QR</button>
-            <button type="button" class="btn btn-sm" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
-            <button type="button" class="btn btn-sm" data-open-slug="${escapeHtml(link.slug)}">Details</button>
+            ${renderActionIcons(link, false)}
           </div>
         </div>
       `;
@@ -1805,16 +1980,11 @@
                 </div>
                 ${link.title ? `<div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(link.title)}</div>` : ''}
               </td>
-              <td><div class="url-trunc" style="max-width:280px;">${escapeHtml(link.targetUrl)}</div></td>
+              <td><div class="url-trunc" style="max-width:290px;">${escapeHtml(link.targetUrl)}</div></td>
               <td>${badge}</td>
               <td><span class="clicks-pill">${Number(link.clicks || 0)}${link.maxClicks ? `/${link.maxClicks}` : ''}</span></td>
               <td style="text-align:right;">
-                <div class="btn-row" style="justify-content:flex-end;">
-                  <button type="button" class="btn btn-xs" data-toggle-slug="${escapeHtml(link.slug)}" data-active="${link.isActive}">${link.isActive ? 'Pause' : 'Enable'}</button>
-                  <button type="button" class="btn btn-xs" data-qr-slug="${escapeHtml(link.slug)}" data-qr-url="${escapeHtml(link.shortUrl)}">QR</button>
-                  <button type="button" class="btn btn-xs" data-copy-url="${escapeHtml(link.shortUrl)}">Copy</button>
-                  <button type="button" class="btn btn-xs" data-open-slug="${escapeHtml(link.slug)}">Details</button>
-                </div>
+                ${renderActionIcons(link, true)}
               </td>
             </tr>
           `;
@@ -1860,7 +2030,7 @@
         : '<div class="empty-state">No links created on this date.</div>';
     }
 
-    // ================= SECTION 4: ANALYTICS & DETAILS =================
+    // ================= SECTION 4: ANALYTICS PAGE =================
     function renderBreakdown(containerId, items, total) {
       const el = $(containerId);
       if (!items || !items.length) {
@@ -1881,6 +2051,32 @@
           </div>
         `;
       }).join('');
+    }
+
+    function populateAnalyticsHeader(link) {
+      $('anHeading').textContent = `/${link.slug}`;
+      $('anSub').textContent = link.shortUrl;
+      $('anSub').href = link.shortUrl;
+      $('anOpenBtn').href = link.shortUrl;
+      $('anTargetLink').textContent = link.targetUrl;
+      $('anTargetLink').href = link.targetUrl;
+
+      $('anTagPill').textContent = link.tag ? `#${link.tag}` : '';
+      $('anTagPill').classList.toggle('hidden', !link.tag);
+
+      $('anTitleTag').textContent = link.title || '';
+      $('anTitleTag').classList.toggle('hidden', !link.title);
+
+      $('anLockPill').classList.toggle('hidden', !link.hasPassword);
+      $('anClicks').textContent = `${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''}`;
+      $('anCreated').textContent = formatShortDate(link.createdAt);
+      $('anLastClicked').textContent = formatDateTime(link.lastClickedAt);
+      $('anExpiresLabel').textContent = link.expiresAt ? formatDateTime(link.expiresAt) : 'Never';
+      $('anCodePill').textContent = String(link.redirectCode || 302);
+
+      const badge = $('anBadge');
+      badge.className = 'badge ' + (link.isExpired || link.isMaxed ? 'expired' : link.isActive ? 'active' : 'paused');
+      badge.textContent = link.isExpired ? 'Expired' : link.isMaxed ? 'Maxed' : link.isActive ? 'Active' : 'Paused';
     }
 
     async function loadAnalytics(slug, hours = analyticsHours, showFeedback = false) {
@@ -1907,7 +2103,7 @@
         if (latestStats && selectedLink && selectedLink.slug === slug) {
           selectedLink = latestStats;
           linkStore.set(slug, latestStats);
-          populateOverview(latestStats);
+          populateAnalyticsHeader(latestStats);
         }
 
         $('kpiTotal').textContent = analytics.totalInRange ?? 0;
@@ -1956,61 +2152,57 @@
       }
     }
 
-    function populateOverview(link) {
-      $('detHeading').textContent = `/${link.slug}`;
-      $('detSub').textContent = link.shortUrl;
-      $('detSub').href = link.shortUrl;
-      $('detOpenBtn').href = link.shortUrl;
-      $('detTargetLink').textContent = link.targetUrl;
-      $('detTargetLink').href = link.targetUrl;
+    function openAnalyticsPage(link) {
+      selectedLink = link;
+      linkStore.set(link.slug, link);
+      populateAnalyticsHeader(link);
+      switchSection('analytics');
+      loadAnalytics(link.slug, analyticsHours);
+    }
 
-      $('detTagPill').textContent = link.tag ? `#${link.tag}` : '';
-      $('detTagPill').classList.toggle('hidden', !link.tag);
+    // ================= SECTION 5: DEDICATED EDIT PAGE =================
+    function setEditDirty(dirty) {
+      $('edUnsavedPill').classList.toggle('hidden', !dirty);
+      $('saveBarHint').textContent = dirty ? 'You have unsaved changes' : 'All changes synced';
+    }
 
-      $('detTitleTag').textContent = link.title || '';
-      $('detTitleTag').classList.toggle('hidden', !link.title);
+    function populateEditPage(link) {
+      $('edHeading').textContent = `Edit /${link.slug}`;
+      $('edShortPreview').textContent = link.shortUrl;
+      $('edOpenBtn').href = link.shortUrl;
+      $('edClicksBadge').textContent = `${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''} clicks`;
 
-      $('detLockPill').classList.toggle('hidden', !link.hasPassword);
-      $('detClicks').textContent = `${Number(link.clicks || 0)}${link.maxClicks ? ` / ${link.maxClicks}` : ''}`;
-      $('detCreated').textContent = formatShortDate(link.createdAt);
-      $('detLastClicked').textContent = formatDateTime(link.lastClickedAt);
-      $('detExpiresLabel').textContent = link.expiresAt ? formatDateTime(link.expiresAt) : 'Never';
-      $('detCodePill').textContent = String(link.redirectCode || 302);
-
-      const badge = $('detBadge');
+      const badge = $('edBadge');
       badge.className = 'badge ' + (link.isExpired || link.isMaxed ? 'expired' : link.isActive ? 'active' : 'paused');
       badge.textContent = link.isExpired ? 'Expired' : link.isMaxed ? 'Maxed' : link.isActive ? 'Active' : 'Paused';
 
-      $('detToggleBtn').textContent = link.isActive ? 'Pause Link' : 'Enable Link';
-    }
+      $('edPassStatus').textContent = link.hasPassword ? 'Password Protected' : 'Public';
+      $('edToggleBtn').textContent = link.isActive ? 'Pause Link' : 'Enable Link';
 
-    function populateEditForm(link) {
       $('editUrl').value = link.targetUrl;
       $('editTitle').value = link.title || '';
       $('editTag').value = link.tag || '';
       $('editRedirect').value = String(link.redirectCode || 302);
       $('editMaxClicks').value = link.maxClicks || '';
       $('editPassword').value = '';
+      $('editPassword').type = 'password';
       $('clearPassword').checked = false;
       $('editExpires').value = toLocalInputValue(link.expiresAt);
       $('clearExpiry').checked = false;
-    }
-
-    function openDetails(link, initialTab = 'analytics') {
-      selectedLink = link;
-      linkStore.set(link.slug, link);
-      populateOverview(link);
-      populateEditForm(link);
 
       const qrEl = $('qrContainer');
       qrEl.innerHTML = '';
       if (window.QRCode) {
         new QRCode(qrEl, { text: link.shortUrl, width: 164, height: 164, colorDark: '#09090b', colorLight: '#ffffff' });
       }
+      setEditDirty(false);
+    }
 
-      switchSection('details');
-      switchDetailTab(initialTab);
-      loadAnalytics(link.slug, analyticsHours);
+    function openEditPage(link) {
+      selectedLink = link;
+      linkStore.set(link.slug, link);
+      populateEditPage(link);
+      switchSection('edit');
     }
 
     // ================= EVENT LISTENERS =================
@@ -2018,7 +2210,7 @@
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       if (currentSection === 'overview') loadOverview(overviewDays);
-      if (currentSection === 'details' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours);
+      if (currentSection === 'analytics' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours);
     });
 
     $('authForm').addEventListener('submit', async (e) => {
@@ -2054,7 +2246,7 @@
     });
     $('refreshOverviewBtn').addEventListener('click', () => loadOverview(overviewDays, true));
 
-    // Single / Bulk Mode Toggle
+    // Create Single / Bulk
     $('createModeToggle').addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn[data-mode]');
       if (!btn) return;
@@ -2113,9 +2305,7 @@
     $('bulkForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const urls = $('bulkUrls').value.split(/\r?\n/).map((u) => u.trim()).filter(Boolean);
-      if (!urls.length || urls.length > 25) {
-        return showToast('Enter between 1 and 25 URLs');
-      }
+      if (!urls.length || urls.length > 25) return showToast('Enter between 1 and 25 URLs');
       const tag = $('bulkTag').value.trim() || undefined;
       const redirectCode = Number($('bulkRedirect').value);
       const links = urls.map((url) => ({ url, tag, redirectCode }));
@@ -2139,9 +2329,10 @@
 
     $('createdCopyBtn').addEventListener('click', () => lastCreatedLink && copyText(lastCreatedLink.shortUrl));
     $('createdQrBtn').addEventListener('click', () => lastCreatedLink && openQrModal(lastCreatedLink.slug, lastCreatedLink.shortUrl));
-    $('createdDetailsBtn').addEventListener('click', () => lastCreatedLink && openDetails(lastCreatedLink, 'analytics'));
+    $('createdAnalyticsBtn').addEventListener('click', () => lastCreatedLink && openAnalyticsPage(lastCreatedLink));
+    $('createdEditBtn').addEventListener('click', () => lastCreatedLink && openEditPage(lastCreatedLink));
 
-    // All Links Filters & Export
+    // All Links Filters
     $('searchInput').addEventListener('input', (e) => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
@@ -2179,17 +2370,15 @@
       loadLinksForDate(calDate.getFullYear(), calDate.getMonth(), Number(btn.dataset.day)).catch((err) => showToast(err.message));
     });
 
-    // Details Tabs & Analytics Controls
-    $('detailTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.view-tab[data-tab]');
-      if (btn) switchDetailTab(btn.dataset.tab);
-    });
+    // Analytics Page Controls
+    $('anBackBtn').addEventListener('click', () => switchSection(previousSection || 'all'));
+    $('anGoEditBtn').addEventListener('click', () => selectedLink && openEditPage(selectedLink));
+    $('anCopyBtn').addEventListener('click', () => selectedLink && copyText(selectedLink.shortUrl));
     $('analyticsRange').addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn[data-hours]');
       if (btn && selectedLink) loadAnalytics(selectedLink.slug, Number(btn.dataset.hours));
     });
     $('refreshAnalyticsBtn').addEventListener('click', () => selectedLink && loadAnalytics(selectedLink.slug, analyticsHours, true));
-
     $('exportAnalyticsCsvBtn').addEventListener('click', () => {
       if (!lastAnalyticsData || !selectedLink) return showToast('No analytics loaded');
       const rows = [
@@ -2199,16 +2388,48 @@
       downloadCsv(`${selectedLink.slug}-analytics.csv`, rows);
     });
 
-    // Edit Form
+    // Edit Page Controls
+    $('edBackBtn').addEventListener('click', () => switchSection(previousSection || 'all'));
+    $('edGoAnalyticsBtn').addEventListener('click', () => selectedLink && openAnalyticsPage(selectedLink));
+    $('edCopyBtn').addEventListener('click', () => selectedLink && copyText(selectedLink.shortUrl));
+
+    $('editForm').addEventListener('input', () => setEditDirty(true));
+    $('editForm').addEventListener('change', () => setEditDirty(true));
+
+    $('testDestBtn').addEventListener('click', () => {
+      const url = $('editUrl').value.trim();
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    $('togglePassVisBtn').addEventListener('click', () => {
+      const input = $('editPassword');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    $('maxClickPresets').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-set-max]');
+      if (!btn) return;
+      $('editMaxClicks').value = btn.getAttribute('data-set-max');
+      setEditDirty(true);
+    });
+
     $('expiryPresets').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-add-hours]');
       if (!btn) return;
       const target = new Date(Date.now() + Number(btn.dataset.addHours) * 3600 * 1000);
       $('editExpires').value = toLocalInputValue(target.toISOString());
       $('clearExpiry').checked = false;
+      setEditDirty(true);
     });
+
     $('clearExpiry').addEventListener('change', (e) => { if (e.target.checked) $('editExpires').value = ''; });
-    $('editResetBtn').addEventListener('click', () => { if (selectedLink) { populateEditForm(selectedLink); showToast('Form reset'); } });
+    $('clearPassword').addEventListener('change', (e) => { if (e.target.checked) $('editPassword').value = ''; });
+    $('editResetBtn').addEventListener('click', () => {
+      if (selectedLink) {
+        populateEditPage(selectedLink);
+        showToast('Changes discarded');
+      }
+    });
 
     $('editForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2230,17 +2451,14 @@
         const updated = await apiFetch(`/api/links/${encodeURIComponent(selectedLink.slug)}`, { method: 'PATCH', body: JSON.stringify(body) });
         selectedLink = updated;
         linkStore.set(updated.slug, updated);
-        populateOverview(updated);
-        populateEditForm(updated);
+        populateEditPage(updated);
         showToast('Changes saved');
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    $('detBackBtn').addEventListener('click', () => switchSection(previousSection || 'overview'));
-    $('detCopyBtn').addEventListener('click', () => selectedLink && copyText(selectedLink.shortUrl));
-    $('detToggleBtn').addEventListener('click', async () => {
+    $('edToggleBtn').addEventListener('click', async () => {
       if (!selectedLink) return;
       try {
         const updated = await apiFetch(`/api/links/${encodeURIComponent(selectedLink.slug)}`, {
@@ -2249,15 +2467,15 @@
         });
         selectedLink = updated;
         linkStore.set(updated.slug, updated);
-        populateOverview(updated);
+        populateEditPage(updated);
         showToast(updated.isActive ? 'Link enabled' : 'Link paused');
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    $('detDeleteBtn').addEventListener('click', async () => {
-      if (!selectedLink || !confirm(`Delete /${selectedLink.slug}?`)) return;
+    $('edDeleteBtn').addEventListener('click', async () => {
+      if (!selectedLink || !confirm(`Permanently delete /${selectedLink.slug} and all its analytics?`)) return;
       try {
         await apiFetch(`/api/links/${encodeURIComponent(selectedLink.slug)}`, { method: 'DELETE' });
         showToast(`Deleted /${selectedLink.slug}`);
@@ -2289,8 +2507,22 @@
       a.click();
     });
 
-    // Global Delegated Clicks (Copy, Details, Quick QR, Inline Pause/Enable)
+    // Global Delegated Clicks (Analytics SVG, Edit SVG, Copy, Quick QR, Pause/Enable)
     document.addEventListener('click', async (e) => {
+      const anBtn = e.target.closest('[data-open-analytics]');
+      if (anBtn) {
+        const link = linkStore.get(anBtn.getAttribute('data-open-analytics'));
+        if (link) openAnalyticsPage(link);
+        return;
+      }
+
+      const edBtn = e.target.closest('[data-open-edit]');
+      if (edBtn) {
+        const link = linkStore.get(edBtn.getAttribute('data-open-edit'));
+        if (link) openEditPage(link);
+        return;
+      }
+
       const copyBtn = e.target.closest('[data-copy-url]');
       if (copyBtn) return copyText(copyBtn.getAttribute('data-copy-url'));
 
@@ -2311,17 +2543,10 @@
         } catch (err) {
           showToast(err.message);
         }
-        return;
-      }
-
-      const detBtn = e.target.closest('[data-open-slug]');
-      if (detBtn) {
-        const link = linkStore.get(detBtn.getAttribute('data-open-slug'));
-        if (link) openDetails(link, 'analytics');
       }
     });
 
-    // Keyboard Shortcuts (N = New Link, / = Search, R = Refresh, Esc = Back/Close)
+    // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if ($('appView').classList.contains('hidden')) return;
       const tag = document.activeElement?.tagName;
@@ -2331,7 +2556,7 @@
       }
       if (e.key === 'Escape') {
         if (!$('qrModal').classList.contains('hidden')) closeQrModal();
-        else if (currentSection === 'details') switchSection(previousSection || 'overview');
+        else if (currentSection === 'analytics' || currentSection === 'edit') switchSection(previousSection || 'overview');
       } else if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         switchSection('add');
@@ -2342,7 +2567,7 @@
         $('searchInput').focus();
       } else if (e.key.toLowerCase() === 'r') {
         if (currentSection === 'overview') loadOverview(overviewDays, true);
-        if (currentSection === 'details' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours, true);
+        if (currentSection === 'analytics' && selectedLink) loadAnalytics(selectedLink.slug, analyticsHours, true);
       }
     });
 
