@@ -50,6 +50,9 @@ const RESERVED_SLUGS = new Set([
   'health',
   'admin',
   'login',
+  'privacy',
+  'terms',
+  'contact',
   'robots.txt',
   'favicon.ico',
   'sitemap.xml',
@@ -489,14 +492,17 @@ function logLinkClick(slug, req) {
 }
 
 // --- System Routes ---
-app.get('/', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    service: 'url-shortener-api',
-    version: '2.1.0',
-    host: BASE_PUBLIC_URL,
-    timestamp: new Date().toISOString()
-  });
+app.get(['/', '/privacy', '/terms', '/contact'], (req, res) => {
+  if (req.path === '/' && !req.accepts('html')) {
+    return res.status(200).json({
+      status: 'ok',
+      service: 'url-shortener-api',
+      version: '2.1.0',
+      host: BASE_PUBLIC_URL,
+      timestamp: new Date().toISOString()
+    });
+  }
+  return res.sendFile(path.join(__dirname, 'home.html'));
 });
 
 const healthHandler = (req, res) => {
