@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>s.pcmb.qzz.io — Fast Short Links</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --ok-dot: #22c55e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn: #b45309;
+      --radius-sm: 8px;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+
+    /* Top Nav */
+    header {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .nav-link {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background 0.14s, color 0.14s;
+    }
+    .nav-link:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-link.active { background: var(--surface); color: var(--text); font-weight: 600; border: 1px solid var(--border); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.online {
+      background: var(--ok-dot);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Home Hero */
+    .hero {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin: 0 auto 24px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    /* Info Grid on Home */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(9, 9, 11, 0.03);
+    }
+    .feat strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    .feat p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .notice-bar {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+    .notice-bar a { color: var(--warn); font-weight: 700; }
+
+    /* Legal & Contact Pages */
+    .doc-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 10px 30px rgba(9, 9, 11, 0.05);
+      text-align: left;
+    }
+
+    .doc-header {
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+    .doc-meta {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .doc-body h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 20px 0 8px;
+      color: var(--text);
+    }
+    .doc-body p, .doc-body li {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .doc-body ul {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Contact Cards */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .contact-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+    .contact-box strong { display: block; font-size: 0.88rem; margin-bottom: 4px; }
+    .contact-box p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+
+    /* Footer */
+    footer {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
+
+    @media (max-width: 680px) {
+      .features, .contact-grid { grid-template-columns: 1fr; }
+      .doc-card { padding: 24px 18px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="/" class="brand" data-route="/">
+      <span class="brand-icon">
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+        </svg>
+      </span>
+      <span class="mono">s.pcmb.qzz.io</span>
+    </a>
+
+    <div class="nav-actions">
+      <a href="/privacy" class="nav-link" data-route="/privacy">Privacy</a>
+      <a href="/terms" class="nav-link" data-route="/terms">Terms</a>
+      <a href="/contact" class="nav-link" data-route="/contact">Contact</a>
+      <span class="status-pill"><span id="statusDot" class="dot"></span><span id="statusText">Checking</span></span>
+      <a href="/admin" class="btn btn-primary btn-sm">Admin</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= HOME VIEW ================= -->
+    <section id="view-home" class="hero">
+      <span class="eyebrow">Private Link Shortener</span>
+      <h1>Short links, zero clutter.</h1>
+      <p class="subtitle">
+        <strong>s.pcmb.qzz.io</strong> is a private URL shortening and link management service powering fast, reliable redirects with lightweight analytics.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/admin" class="btn btn-primary">Open Admin Console</a>
+        <a href="/contact" class="btn" data-route="/contact">Report Abuse / Contact</a>
+      </div>
+
+      <div class="features">
+        <div class="feat">
+          <strong>Fast Redirects</strong>
+          <p>Hot links are served from an in-memory LRU cache behind Cloudflare for low-latency redirection.</p>
+        </div>
+        <div class="feat">
+          <strong>Privacy-First Stats</strong>
+          <p>Only aggregated click counts, referrer domains, country codes, and device types are logged—no cookies or raw IPs.</p>
+        </div>
+        <div class="feat">
+          <strong>Active Abuse Control</strong>
+          <p>Links can be paused, expired, or removed immediately if reported for phishing, spam, or malware.</p>
+        </div>
+      </div>
+
+      <div class="notice-bar">
+        <span><strong>Important:</strong> Public link creation is disabled. Only authorized administrators can generate short links on this domain.</span>
+        <a href="/contact" data-route="/contact">Report a suspicious link &rarr;</a>
+      </div>
+    </section>
+
+    <!-- ================= PRIVACY VIEW ================= -->
+    <article id="view-privacy" class="doc-card hidden">
+      <div class="doc-header">
+        <h1>Privacy Policy</h1>
+        <div class="doc-meta">Effective: December 2026 &middot; s.pcmb.qzz.io</div>
+      </div>
+      <div class="doc-body">
+        <p>This Privacy Policy explains what limited technical data is processed when you visit a short link hosted on <strong>s.pcmb.qzz.io</strong>.</p>
+
+        <h2>1. Information We Collect on Redirect</h2>
+        <p>When you click a short link, our server logs minimal, non-identifying analytics metadata to understand link performance:</p>
+        <ul>
+          <li>Timestamp of the click and the short slug accessed.</li>
+          <li>Referring domain (e.g., <span class="mono">github.com</span> or <span class="mono">Direct</span>).</li>
+          <li>Approximate region (country/city) provided via Cloudflare network headers.</li>
+          <li>General device category, browser family, operating system, and automated bot detection.</li>
+        </ul>
+
+        <h2>2. What We Do Not Collect</h2>
+        <ul>
+          <li>We <strong>do not</strong> set tracking cookies or third-party ad pixels on redirect pages.</li>
+          <li>We <strong>do not</strong> store your raw IP address in our analytics database. IP addresses are only processed transiently in memory for rate limiting and abuse prevention.</li>
+        </ul>
+
+        <h2>3. Infrastructure &amp; Third Parties</h2>
+        <p>Traffic is routed through Cloudflare, and link/click records are stored in Supabase. Once redirected, you are subject to the privacy policy of the destination website.</p>
+
+        <h2>4. Data Removal</h2>
+        <p>If you have questions or want to request removal of a link, please reach out via our <a href="/contact" data-route="/contact" style="color:var(--accent);font-weight:600;">Contact page</a>.</p>
+      </div>
+    </article>
+
+    <!-- ================= TERMS VIEW ================= -->
+    <article id="view-terms" class="doc-card hidden">
+      <div class="doc-header">
+        <h1>Terms of Service</h1>
+        <div class="doc-meta">Effective: December 2026 &middot; s.pcmb.qzz.io</div>
+      </div>
+      <div class="doc-body">
+        <p>By accessing or following links on <strong>s.pcmb.qzz.io</strong>, you agree to the following terms.</p>
+
+        <h2>1. Private Service</h2>
+        <p>This URL shortener is operated as a private service for <span class="mono">pcmb.qzz.io</span>. Unauthorized attempts to access the admin API, bypass rate limits, or scrape slugs are strictly prohibited.</p>
+
+        <h2>2. Acceptable Use &amp; Abuse</h2>
+        <p>Short links must not point to phishing pages, malware, scams, illegal content, or private/local network addresses. Any link found violating these rules will be disabled or permanently deleted without notice.</p>
+
+        <h2>3. External Destinations</h2>
+        <p>Short links redirect to third-party websites outside our control. We are not responsible for the content, availability, or safety of external destinations.</p>
+
+        <h2>4. Service Availability</h2>
+        <p>This service is provided "as is" without warranties of any kind. Links may expire, be paused, or be modified at the administrator's discretion.</p>
+      </div>
+    </article>
+
+    <!-- ================= CONTACT VIEW ================= -->
+    <article id="view-contact" class="doc-card hidden">
+      <div class="doc-header">
+        <h1>Contact &amp; Report Abuse</h1>
+        <div class="doc-meta">Response target: 24–48 hours &middot; s.pcmb.qzz.io</div>
+      </div>
+      <div class="doc-body">
+        <p>Need to report a broken, suspicious, or abusive short link, or get in touch with the site administrator? Use the options below.</p>
+
+        <div class="contact-grid">
+          <div class="contact-box">
+            <strong>Report Abuse / Takedown</strong>
+            <p>Include the full short URL (e.g., <span class="mono">s.pcmb.qzz.io/abc123</span>) and a brief reason so we can disable it quickly.</p>
+            <a href="mailto:admin@pcmb.qzz.io?subject=Abuse%20Report%20-%20s.pcmb.qzz.io" class="btn btn-primary btn-sm">Send Abuse Report</a>
+          </div>
+          <div class="contact-box">
+            <strong>General Inquiries</strong>
+            <p>For technical issues, privacy questions, or general contact regarding <span class="mono">pcmb.qzz.io</span>.</p>
+            <a href="mailto:admin@pcmb.qzz.io?subject=Inquiry%20-%20s.pcmb.qzz.io" class="btn btn-sm">Email Admin</a>
+          </div>
+        </div>
+
+        <h2>Direct Email</h2>
+        <p>You can also email us directly at <strong class="mono">admin@pcmb.qzz.io</strong> (update this address in <span class="mono">home.html</span> if you use a different Zoho Mail inbox).</p>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <span class="mono">s.pcmb.qzz.io &middot; v2.1</span>
+    <div class="footer-links">
+      <a href="/" data-route="/">Home</a>
+      <a href="/privacy" data-route="/privacy">Privacy Policy</a>
+      <a href="/terms" data-route="/terms">Terms of Service</a>
+      <a href="/contact" data-route="/contact">Contact &amp; Abuse</a>
+      <a href="/admin">Admin</a>
+    </div>
+  </footer>
+
+  <script>
+    const routes = {
+      '/': { id: 'view-home', title: 's.pcmb.qzz.io — Fast Short Links' },
+      '/privacy': { id: 'view-privacy', title: 'Privacy Policy — s.pcmb.qzz.io' },
+      '/terms': { id: 'view-terms', title: 'Terms of Service — s.pcmb.qzz.io' },
+      '/contact': { id: 'view-contact', title: 'Contact & Abuse — s.pcmb.qzz.io' }
+    };
+
+    function renderRoute(pathname) {
+      const cleanPath = pathname.replace(/\/+$/, '') || '/';
+      const current = routes[cleanPath] || routes['/'];
+
+      Object.values(routes).forEach((r) => {
+        document.getElementById(r.id).classList.add('hidden');
+      });
+      document.getElementById(current.id).classList.remove('hidden');
+      document.title = current.title;
+
+      document.querySelectorAll('header .nav-link[data-route]').forEach((el) => {
+        el.classList.toggle('active', el.getAttribute('data-route') === cleanPath);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-route]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const target = link.getAttribute('data-route');
+      if (window.location.pathname !== target) {
+        history.pushState({}, '', target);
+      }
+      renderRoute(target);
+    });
+
+    window.addEventListener('popstate', () => renderRoute(window.location.pathname));
+    renderRoute(window.location.pathname);
+
+    // Live health check
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    fetch('/api/health')
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(() => {
+        statusDot.classList.add('online');
+        statusText.textContent = 'Operational';
+      })
+      .catch(() => {
+        statusText.textContent = 'Offline';
+      });
+  </script>
+</body>
+</html>
